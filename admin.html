@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRent Admin</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui;margin:12px}button{padding:8px;margin:2px}div.t{overflow-x:auto}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #8886;padding:5px;white-space:nowrap}</style></head><body>
+<h2>LocoRent Admin</h2><button id="go">Sign in with Google</button><div id="out"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,writeBatch,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.firebaseapp.com",projectId:"locorent",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
+const auth=getAuth(app),db=getFirestore(app),out=document.getElementById("out");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const all=async(c,...q)=>(await getDocs(query(collection(db,c),...q))).docs.map(d=>({...d.data(),id:d.id}));
+const time=t=>t?t.toDate().toLocaleString("en-IN"):"";
+const table=(h,head,rows)=>`<h3>${h} (${rows.length})</h3><div class="t"><table><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.join("")}</tr>`).join("")}</table></div>`;
+const td=x=>`<td>${esc(x)}</td>`;
+async function load(){
+  const [ev,ls,cs,rp,v,ins]=await Promise.all([all("events",orderBy("at","desc"),limit(1000)),all("listings"),all("consents"),all("reports"),getDoc(doc(db,"stats","visits")),getDoc(doc(db,"stats","installs"))]);
+  const who=Object.fromEntries(cs.map(c=>[c.uid,c.name+" ("+c.email+")"])),owner=Object.fromEntries(ls.map(l=>[l.id,who[l.ownerId]]));
+  const taps={};ev.filter(e=>e.type==="call"||e.type==="whatsapp").forEach(e=>{const k=e.uid+e.listingId;taps[k]??={e,call:0,whatsapp:0};taps[k][e.type]++});
+  out.innerHTML=`<p>Visitors: ${v.data()?.n||0} | Installs: ${ins.data()?.n||0} | Users: ${cs.length} | Listings: ${ls.length}</p>`
+  +table("Who contacted whom",["User","Listing","Owner","Calls","WhatsApp","Last"],Object.values(taps).map(t=>[who[t.e.uid]||t.e.email,t.e.title,owner[t.e.listingId]||"deleted",t.call,t.whatsapp,time(t.e.at)].map(td)))
+  +table("Reports",["Time","User","Listing","Complaint"],rp.map(r=>[time(r.at),r.email,r.title,r.text].map(td)))
+  +table("Listings",["Title","Owner","Area","Action"],ls.map(l=>[td(l.title),td(who[l.ownerId]),td(l.area+", "+l.place),`<td><button data-id="${l.id}">Delete</button></td>`]))
+  +table("Agreements",["Name","Email","Version","Time"],cs.map(c=>[c.name,c.email,c.version,time(c.at)].map(td)))
+  +table("Activity",["Time","User","Action","Listing"],ev.map(e=>[time(e.at),e.email,e.type,e.title].map(td)));
+}
+out.onclick=async e=>{const id=e.target.dataset.id;if(!id||!confirm("Delete listing?"))return;const b=writeBatch(db);["listings","photos","private"].forEach(c=>b.delete(doc(db,c,id)));await b.commit();load()};
+document.getElementById("go").onclick=async()=>{
+  try{const {user}=await signInWithPopup(auth,new GoogleAuthProvider());
+    if(!(await getDoc(doc(db,"admins",user.uid))).exists())return out.textContent="Not an admin. Your UID: "+user.uid;
+    await load()}catch(x){out.textContent="Error: "+(x.code||x.message)}
+};
+</script></body></html>

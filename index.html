@@ -1,65 +1,77 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LocoRent</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRent</title><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1565c0">
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--tx:#17202e;--mu:#667085;--br:#dde2ea;--pr:#1565c0;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#181d25;--tx:#eef1f6;--mu:#9aa4b5;--br:#2c3441;--pr:#3b82d6}}
+:root{--bg:#f3f6fb;--card:#fff;--tx:#14213d;--mu:#64708a;--br:#dfe5ef;--pr:#1565c0;--ac:#f26a21}
+:root[data-theme=dark]{--bg:#0d1015;--card:#171c25;--tx:#eef2f8;--mu:#98a3b8;--br:#2a3342;--pr:#3b86dc}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--br)}
-main{padding:12px;max-width:640px;margin:auto}
-button,input,select,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--br);background:var(--card);color:var(--tx)}
-button.p{background:var(--pr);color:#fff;border-color:var(--pr)}
-input,select,textarea{width:100%;margin:5px 0}input[type=checkbox]{width:auto}
-.c{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:12px;margin:10px 0}
-.c img{width:100%;border-radius:8px;margin-bottom:6px}small{color:var(--mu)}
-.r{display:flex;gap:8px;margin-top:8px}.r button{flex:1}
-dialog{background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:12px;width:92%;max-width:480px}
-</style>
-</head>
-<body>
-<header><b>LocoRent</b><span><button id="auth">Sign in</button> <button class="p" id="add">Add listing</button></span></header>
+header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--br)}
+header b{font-size:20px;color:var(--pr)}header b i{color:var(--ac);font-style:normal}
+main{max-width:640px;margin:auto;padding:12px 12px 90px}
+button,input,select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--br);background:var(--card);color:var(--tx)}
+button.p{background:var(--pr);border-color:var(--pr);color:#fff}
+input,select{width:100%;margin:4px 0}input[type=checkbox]{width:auto}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.g button{display:grid;justify-items:center;gap:4px;font-size:12px;padding:10px 4px}.g .on{border:2px solid var(--ac)}
+svg{width:28px;height:28px;fill:none;stroke:var(--pr);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.c{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:12px;margin:10px 0}
+.c img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+.pr{font-size:19px;font-weight:700;color:var(--ac)}small{color:var(--mu)}
+.r{display:flex;gap:8px;margin-top:8px}.r>*{flex:1}
+#add{position:fixed;right:16px;bottom:18px;background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+dialog{width:94%;max-width:520px;background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:14px}
+.sw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}.sw img{width:100%;flex:none;scroll-snap-align:start;border-radius:10px}
+.spin{width:34px;height:34px;margin:24px auto;border:4px solid var(--br);border-top-color:var(--ac);border-radius:50%;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+</style></head><body>
+<header style="flex-wrap:wrap"><b style="display:flex;align-items:center;gap:6px;font-size:18px"><img src="logo.png" alt="" height="34">Loco<i style="margin-left:-6px">Rent</i></b><span><select id="lang" style="width:auto"><option value="">English</option><option value="0">हिन्दी</option><option value="1">বাংলা</option><option value="2">मराठी</option><option value="3">اردو</option></select> <button id="theme">Theme</button> <button id="mine">My listings</button> <button id="auth">Sign in</button></span></header>
 <main>
-<select id="filter"><option value="">All categories</option></select>
+<button id="install" class="p" style="width:100%;margin-bottom:8px" hidden>Install app</button>
+<input id="q" type="search" placeholder="Search area, city, pincode or item">
+<div class="g" id="cats"></div>
+<div class="r"><input id="max" type="number" placeholder="Max rent"><button id="saved">Saved</button></div>
 <div class="c"><small>See the item or property yourself before paying any advance. LocoRent takes no part in payments.</small></div>
-<div id="list">Loading...</div>
+<div id="list"><div class="spin"></div></div>
+<p style="text-align:center"><a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms</a></p>
 </main>
-<dialog id="terms">
-<h3>Privacy Policy and Terms (v1)</h3>
-<p>We record your name, email, sign-in time, agreement to these terms, listings you add, edit or delete, and your Call or WhatsApp taps. Only the app admin can see these records. Your phone number is shown only to signed-in users who tap Call or WhatsApp.</p>
-<p>List only items you have the right to rent. Vehicles need a valid rental permit. LocoRent is not a party to any deal or payment.</p>
-<p>To delete your data, contact the admin from the email you signed in with.</p>
-<div class="r"><button id="no">Cancel</button><button class="p" id="yes">I agree</button></div>
-</dialog>
-<dialog id="form"><form id="f">
-<h3>Add listing</h3>
-<select name="category" required></select>
+<button id="add">Add listing</button>
+<dialog id="view"></dialog>
+<dialog id="terms"><h3>Privacy Policy and Terms (v1)</h3>
+<p>We record your name, email, sign-in time, agreement to these terms, listings you add, edit or delete, reports, and every Call or WhatsApp tap (who, which listing, when). Only the app admin can see these records. Your number is shown only to signed-in users who tap Call or WhatsApp.</p>
+<p>List only items you have the right to rent. Vehicles need a valid rental permit. LocoRent is not a party to any deal or payment. The admin may remove any listing.</p>
+<p>To delete your data, contact the admin from your sign-in email.</p>
+<p><a href="privacy.html" target="_blank">Privacy Policy</a> | <a href="terms.html" target="_blank">Terms</a></p>
+<div class="r"><button id="no">Cancel</button><button class="p" id="yes">I agree</button></div></dialog>
+<dialog id="form"><form id="f"><h3 id="ft">Add listing</h3>
+<select name="category"></select>
 <input name="title" placeholder="Title" maxlength="60" required>
-<input name="rent" placeholder="Rent, e.g. 3000 per month" maxlength="40" required>
+<div class="r"><input name="price" type="number" min="1" placeholder="Rent in Rs" required><select name="per"><option>month</option><option>day</option><option>hour</option><option>event</option></select></div>
 <input name="area" placeholder="Village / Area" maxlength="60" required>
 <input name="pin" placeholder="Pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" required>
-<input name="place" placeholder="City, District, State" readonly required>
+<input name="place" placeholder="City, District, State" required>
 <input name="phone" placeholder="10-digit mobile number" inputmode="numeric" pattern="[6-9][0-9]{9}" required>
-<label>Photos (up to 3)<input type="file" name="photos" accept="image/*" multiple required></label>
+<label>Photos (up to 3)<input type="file" name="photos" accept="image/*" multiple></label>
 <label id="permit" hidden><input type="checkbox" name="permit"> I have a valid permit to rent this vehicle</label>
-<div class="r"><button type="button" id="close">Cancel</button><button class="p">Submit</button></div>
-</form></dialog>
+<div class="r"><button type="button" id="close">Cancel</button><button class="p" id="send">Save</button></div></form></dialog>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,query,where,limit,writeBatch,serverTimestamp as now} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,query,where,limit,writeBatch,increment,serverTimestamp as now} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.firebaseapp.com",projectId:"locorent",storageBucket:"locorent.firebasestorage.app",messagingSenderId:"695663246678",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
-const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const cats=["Room / House","Shop / Godown","Function items","Farm machines","Vehicle"];
-const f=$("f"),F=f.elements;
-cats.forEach(c=>{$("filter").add(new Option(c));F.category.add(new Option(c))});
-let items=[];
-
-const log=(type,listingId="")=>addDoc(collection(db,"events"),{uid:auth.currentUser.uid,email:auth.currentUser.email,type,listingId,at:now()});
-
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),F=$("f").elements;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const cats={"Room / House":"M3 11l9-7 9 7M6 10v10h12V10","Shop / Godown":"M4 9l2-5h12l2 5zM5 9v11h14V9M9 20v-6h6v6","Function items":"M4 20L12 4l8 16zM12 4v16","Farm machines":"M7 14a4 4 0 100 8 4 4 0 000-8M18 17a2 2 0 100 4 2 2 0 000-4M5 14V6h7l2 7h6v4","Vehicle":"M3 16v-5l3-5h12l3 5v5zM6 16v3M18 16v3M3 11h18"};
+let items=[],cat="",onlySaved=false,editing=null;
+const store=(k,v)=>{try{if(v!==undefined)localStorage[k]=v;return localStorage[k]}catch{}};
+const saved=()=>JSON.parse(store("saved")||"[]");
+const theme=t=>document.documentElement.dataset.theme=t;
+theme(store("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";theme(t);store("theme",t)};
+const D={"Sign in":["साइन इन","সাইন ইন","साइन इन","سائن ان"],"Sign out":["साइन आउट","সাইন আউট","साइन आउट","سائن آؤٹ"],"My listings":["मेरी लिस्टिंग","আমার লিস্টিং","माझ्या लिस्टिंग","میری لسٹنگ"],"Theme":["थीम","থিম","थीम","تھیم"],"Add listing":["लिस्टिंग जोड़ें","লিস্টিং যোগ করুন","लिस्टिंग जोडा","لسٹنگ شامل کریں"],"Edit listing":["लिस्टिंग बदलें","লিস্টিং সম্পাদনা","लिस्टिंग बदला","لسٹنگ بدلیں"],"Install app":["ऐप इंस्टॉल करें","অ্যাপ ইনস্টল করুন","ॲप इंस्टॉल करा","ایپ انسٹال کریں"],"Search area, city, pincode or item":["इलाका, शहर, पिनकोड या सामान खोजें","এলাকা, শহর, পিনকোড বা জিনিস খুঁজুন","भाग, शहर, पिनकोड किंवा वस्तू शोधा","علاقہ، شہر، پن کوڈ یا سامان تلاش کریں"],"Room / House":["कमरा / घर","ঘর / বাড়ি","खोली / घर","کمرہ / گھر"],"Shop / Godown":["दुकान / गोदाम","দোকান / গুদাম","दुकान / गोदाम","دکان / گودام"],"Function items":["फंक्शन का सामान","অনুষ্ঠানের জিনিস","कार्यक्रमाचे साहित्य","تقریب کا سامان"],"Farm machines":["खेती की मशीन","কৃষি যন্ত্র","शेती यंत्रे","زرعی مشینیں"],"Vehicle":["गाड़ी","গাড়ি","वाहन","گاڑی"],"Max rent":["अधिकतम किराया","সর্বোচ্চ ভাড়া","कमाल भाडे","زیادہ سے زیادہ کرایہ"],"Saved":["सेव किए हुए","সংরক্ষিত","सेव्ह केलेले","محفوظ"],"See the item or property yourself before paying any advance. LocoRent takes no part in payments.":["एडवांस देने से पहले सामान या जगह खुद देखें। पैसे के लेन-देन में LocoRent शामिल नहीं है।","অগ্রিম দেওয়ার আগে নিজে দেখে নিন। টাকার লেনদেনে LocoRent যুক্ত নয়।","आगाऊ रक्कम देण्यापूर्वी स्वतः पाहा. पैशांच्या व्यवहारात LocoRent सहभागी नाही.","پیشگی رقم دینے سے پہلے خود دیکھیں۔ لین دین میں LocoRent شامل نہیں۔"],"No listings found.":["कोई लिस्टिंग नहीं मिली।","কোনো লিস্টিং পাওয়া যায়নি।","लिस्टिंग सापडली नाही.","کوئی لسٹنگ نہیں ملی۔"],"Available":["उपलब्ध","উপলব্ধ","उपलब्ध","دستیاب"],"Rented out":["किराये पर दिया","ভাড়া হয়ে গেছে","भाड्याने दिले","کرائے پر دیا"],"Call":["कॉल","কল","कॉल","کال"],"Share":["शेयर","শেয়ার","शेअर","شیئر"],"Save":["सेव","সংরক্ষণ","सेव्ह","محفوظ کریں"],"Unsave":["सेव हटाएँ","সরান","काढा","ہٹائیں"],"Report":["शिकायत","অভিযোগ","तक्रार","شکایت"],"Close":["बंद करें","বন্ধ করুন","बंद करा","بند کریں"],"Cancel":["रद्द करें","বাতিল","रद्द करा","منسوخ"],"I agree":["मैं सहमत हूँ","আমি সম্মত","मी सहमत आहे","میں متفق ہوں"],"Edit":["बदलें","সম্পাদনা","बदला","ترمیم"],"Delete":["हटाएँ","মুছুন","हटवा","حذف"],"Mark rented":["किराये पर गया","ভাড়া হয়েছে","भाड्याने गेले","کرائے پر گیا"],"Mark available":["उपलब्ध करें","উপলব্ধ করুন","उपलब्ध करा","دستیاب کریں"],"Title":["शीर्षक","শিরোনাম","शीर्षक","عنوان"],"Rent in Rs":["किराया (रुपये)","ভাড়া (টাকা)","भाडे (रुपये)","کرایہ (روپے)"],"Village / Area":["गाँव / इलाका","গ্রাম / এলাকা","गाव / भाग","گاؤں / علاقہ"],"Pincode":["पिनकोड","পিনকোড","पिनकोड","پن کوڈ"],"City, District, State":["शहर, जिला, राज्य","শহর, জেলা, রাজ্য","शहर, जिल्हा, राज्य","شہر، ضلع، ریاست"],"10-digit mobile number":["10 अंकों का मोबाइल नंबर","১০ অঙ্কের মোবাইল নম্বর","१० अंकी मोबाईल नंबर","10 ہندسوں کا موبائل نمبر"],"Delete this listing?":["यह लिस्टिंग हटाएँ?","লিস্টিংটি মুছবেন?","ही लिस्टिंग हटवायची?","یہ لسٹنگ حذف کریں؟"],"Report sent.":["शिकायत भेज दी।","অভিযোগ পাঠানো হয়েছে।","तक्रार पाठवली.","شکایت بھیج دی گئی۔"],"Saved. Your listing is live.":["सेव हो गया। आपकी लिस्टिंग लाइव है।","সংরক্ষিত। আপনার লিস্টিং লাইভ।","सेव्ह झाले. तुमची लिस्टिंग लाइव्ह आहे.","محفوظ ہو گیا۔ لسٹنگ لائیو ہے۔"],"What is wrong? (report or complaint)":["क्या दिक्कत है?","সমস্যা কী?","काय अडचण आहे?","کیا مسئلہ ہے؟"],"Request data deletion":["मेरा डेटा हटाने का अनुरोध","আমার তথ্য মোছার অনুরোধ","माझा डेटा हटवण्याची विनंती","ڈیٹا حذف کرنے کی درخواست"]};
+const lang=store("lang")||"",T=x=>lang?D[x]?.[lang]||x:x;
+function tr(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(lang&&D[k])n.nodeValue=T(k)}el.querySelectorAll("[placeholder]").forEach(x=>x.placeholder=T(x.placeholder))}
+tr(document.body);new MutationObserver(()=>tr(document.body)).observe(document.body,{childList:true,subtree:true});
+$("lang").value=lang;$("lang").onchange=()=>{store("lang",$("lang").value);location.reload()};
+if(lang==="3")document.documentElement.dir="rtl";
+const run=fn=>async e=>{e?.preventDefault();try{await fn(e)}catch(x){alert("Something went wrong: "+(x.code||x.message))}};
+const log=(type,i={})=>addDoc(collection(db,"events"),{uid:auth.currentUser.uid,name:auth.currentUser.displayName,email:auth.currentUser.email,type,listingId:i.id||"",title:i.title||"",at:now()});
 async function ready(){
   if(!auth.currentUser){await signInWithPopup(auth,new GoogleAuthProvider());await log("sign-in")}
   const u=auth.currentUser,ref=doc(db,"consents",u.uid+"_v1");
@@ -70,59 +82,90 @@ async function ready(){
   if(ok)await setDoc(ref,{uid:u.uid,name:u.displayName,email:u.email,version:"v1",at:now()});
   return ok;
 }
-const run=fn=>async e=>{e?.preventDefault();try{await fn(e)}catch(x){alert("Something went wrong: "+(x.code||x.message))}};
-
+const card=(i,own)=>`<div class="c" data-id="${i.id}"><img src="${esc(i.thumb)}" alt=""><div class="pr">${esc(i.rent)}</div><b>${esc(i.title)}</b><br><small>${esc(i.area)}, ${esc(i.place)}</small><br><small>${i.rented?"Rented out":"Available"}</small>${own?`<div class="r"><button data-a="edit">Edit</button><button data-a="rented">${i.rented?"Mark available":"Mark rented"}</button><button data-a="del">Delete</button></div>`:""}</div>`;
 function show(){
-  const c=$("filter").value,a=items.filter(i=>!c||i.category===c);
-  $("list").innerHTML=a.map(i=>`<div class="c"><img src="${esc(i.thumb)}" alt=""><b>${esc(i.title)}</b><br>${esc(i.rent)}<br><small>${esc(i.category)} | ${esc(i.area)}, ${esc(i.place)} - ${esc(i.pin)}</small><div class="r"><button class="p" data-id="${i.id}" data-t="call">Call</button><button data-id="${i.id}" data-t="whatsapp">WhatsApp</button></div></div>`).join("")||"No listings yet.";
+  const q=$("q").value.toLowerCase(),m=+$("max").value,s=saved();
+  $("list").innerHTML=items.filter(i=>(!cat||i.category===cat)&&(!onlySaved||s.includes(i.id))&&(!m||i.price<=m)&&[i.title,i.area,i.place,i.pin].join(" ").toLowerCase().includes(q)).map(i=>card(i)).join("")||"No listings found.";
 }
-async function load(){
-  const s=await getDocs(query(collection(db,"listings"),where("status","==","approved"),limit(50)));
-  items=s.docs.map(d=>({...d.data(),id:d.id}));show();
+const get=async(...w)=>(await getDocs(query(collection(db,"listings"),...w,limit(100)))).docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+async function load(){items=await get(where("status","==","approved"));show()}
+$("cats").innerHTML=Object.entries(cats).map(([n,d])=>`<button data-c="${n}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join("");
+Object.keys(cats).forEach(c=>F.category.add(new Option(c,c)));
+$("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=cat===b.dataset.c?"":b.dataset.c;[...$("cats").children].forEach(x=>x.classList.toggle("on",x.dataset.c===cat));show()};
+$("q").oninput=$("max").oninput=show;
+$("saved").onclick=()=>{onlySaved=!onlySaved;$("saved").classList.toggle("p",onlySaved);show()};
+async function open(i){
+  const list=(await getDoc(doc(db,"photos",i.id))).data()?.list||[i.thumb],v=$("view");
+  v.innerHTML=`<div class="sw">${list.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><div class="pr">${esc(i.rent)}</div><b>${esc(i.title)}</b><p><small>${esc(i.category)} | ${esc(i.area)}, ${esc(i.place)} - ${esc(i.pin)} | ${i.rented?"Rented out":"Available"}</small></p><div class="r"><button class="p" data-a="call">Call</button><button class="p" data-a="whatsapp">WhatsApp</button></div><div class="r"><button data-a="share">Share</button><button data-a="save">${saved().includes(i.id)?"Unsave":"Save"}</button><button data-a="report">Report</button><button data-a="x">Close</button></div>`;
+  v.onclick=run(async e=>{
+    const a=e.target.dataset.a;if(!a)return;
+    if(a==="x")return v.close();
+    if(a==="save"){const s=saved(),n=s.includes(i.id)?s.filter(x=>x!==i.id):[...s,i.id];store("saved",JSON.stringify(n));e.target.textContent=n.includes(i.id)?"Unsave":"Save";return show()}
+    if(a==="share"){const url=location.origin+"/?l="+i.id;return navigator.share?navigator.share({title:i.title,url}).catch(()=>{}):prompt("Copy link",url)}
+    if(!await ready())return;
+    const uid=auth.currentUser.uid;
+    if(a==="report"){const text=prompt(T("What is wrong? (report or complaint)"));if(text){await addDoc(collection(db,"reports"),{uid,email:auth.currentUser.email,listingId:i.id,title:i.title,text:text.slice(0,500),at:now()});alert(T("Report sent."))}return}
+    await setDoc(doc(db,"access",uid+"_"+i.id),{uid,listingId:i.id,at:now()});
+    await log(a,i);
+    const n=(await getDoc(doc(db,"private",i.id))).data().phone;
+    location.href=a==="call"?"tel:+91"+n:"https://wa.me/91"+n;
+  });
+  v.showModal();
 }
-$("filter").onchange=show;
-load().catch(()=>$("list").textContent="Could not load listings.");
-
-$("list").onclick=run(async e=>{
-  const {id,t}=e.target.dataset;if(!id||!await ready())return;
-  const uid=auth.currentUser.uid;
-  await setDoc(doc(db,"access",uid+"_"+id),{uid,listingId:id,at:now()});
-  await log(t,id);
-  const n=(await getDoc(doc(db,"private",id))).data().phone;
-  location.href=t==="call"?"tel:+91"+n:"https://wa.me/91"+n;
-});
-
+function form(i){
+  editing=i||null;$("f").reset();$("ft").textContent=i?"Edit listing":"Add listing";F.photos.required=!i;
+  if(i)for(const k of["category","title","price","per","area","pin","place","phone"])F[k].value=i[k]??"";
+  F.category.onchange();$("form").showModal();
+}
+let mine=[];
+async function myList(){
+  mine=await get(where("ownerId","==",auth.currentUser.uid));
+  const v=$("view");v.innerHTML=`<h3>My listings</h3>${mine.map(i=>card(i,true)).join("")||"Nothing added yet."}<button data-a="x">Close</button> <button data-a="wipe">Request data deletion</button>`;
+  v.onclick=run(async e=>{
+    const a=e.target.dataset.a;if(!a)return;
+    if(a==="x")return v.close();
+    if(a==="wipe"){if(confirm(T("Request data deletion")+"?")){const u=auth.currentUser;await addDoc(collection(db,"reports"),{uid:u.uid,email:u.email,listingId:"",title:"Data deletion",text:"Please delete my data",at:now()});alert("OK")}return}
+    const i=mine.find(x=>x.id===e.target.closest(".c").dataset.id),ref=doc(db,"listings",i.id);
+    if(a==="edit"){const p=(await getDoc(doc(db,"private",i.id))).data();v.close();return form({...i,phone:p?.phone})}
+    if(a==="rented"){await updateDoc(ref,{rented:!i.rented});await log("edit",i)}
+    if(a==="del"){if(!confirm(T("Delete this listing?")))return;const b=writeBatch(db);["listings","photos","private"].forEach(c=>b.delete(doc(db,c,i.id)));await b.commit();await log("delete",i)}
+    await myList();await load();
+  });
+  if(!v.open)v.showModal();
+}
+$("list").onclick=run(async e=>{const c=e.target.closest(".c");if(c)await open(items.find(i=>i.id===c.dataset.id))});
 onAuthStateChanged(auth,u=>$("auth").textContent=u?"Sign out":"Sign in");
 $("auth").onclick=run(async()=>auth.currentUser?signOut(auth):ready());
-$("add").onclick=run(async()=>{if(await ready())$("form").showModal()});
+$("add").onclick=run(async()=>{if(await ready())form()});
+$("mine").onclick=run(async()=>{if(await ready())await myList()});
 $("close").onclick=()=>$("form").close();
 F.category.onchange=()=>{const v=F.category.value==="Vehicle";$("permit").hidden=!v;F.permit.required=v};
-
 F.pin.oninput=async()=>{
-  F.place.value="";const p=F.pin.value;if(p.length!==6)return;
-  try{const o=(await(await fetch("https://api.postalpincode.in/pincode/"+p)).json())[0].PostOffice[0];
-    if(F.pin.value===p)F.place.value=`${o.Block&&o.Block!=="NA"?o.Block:o.Name}, ${o.District}, ${o.State}`;
-  }catch{F.place.readOnly=false;F.place.placeholder="Type City, District, State"}
+  const p=F.pin.value;if(p.length!==6)return;F.place.value="";
+  try{const o=(await(await fetch("https://api.postalpincode.in/pincode/"+p)).json())[0].PostOffice[0];if(F.pin.value===p)F.place.value=`${o.Block&&o.Block!=="NA"?o.Block:o.Name}, ${o.District}, ${o.State}`}catch{}
 };
 async function shrink(file,size,q){
   const b=await createImageBitmap(file),k=Math.min(1,size/Math.max(b.width,b.height)),c=document.createElement("canvas");
-  c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);
-  return c.toDataURL("image/jpeg",q);
+  c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);
 }
-f.onsubmit=run(async()=>{
-  const btn=f.querySelector(".p");if(!F.place.value)return alert("Enter a valid pincode");
-  btn.disabled=true;
+$("f").onsubmit=run(async()=>{
+  $("send").disabled=true;
   try{
-    const files=[...F.photos.files].slice(0,3),ref=doc(collection(db,"listings")),uid=auth.currentUser.uid,b=writeBatch(db);
-    const d={ownerId:uid,status:"pending",createdAt:now(),thumb:await shrink(files[0],480,.6)};
-    for(const k of["category","title","rent","area","pin","place"])d[k]=F[k].value.trim();
-    b.set(ref,d);
+    const files=[...F.photos.files].slice(0,3),ref=editing?doc(db,"listings",editing.id):doc(collection(db,"listings")),uid=auth.currentUser.uid,b=writeBatch(db),d={};
+    for(const k of["category","title","per","area","pin","place"])d[k]=F[k].value.trim();
+    d.price=+F.price.value;d.rent=`Rs ${d.price} / ${d.per}`;
+    if(files.length){d.thumb=await shrink(files[0],480,.6);b.set(doc(db,"photos",ref.id),{list:await Promise.all(files.map(x=>shrink(x,1000,.65)))})}
+    editing?b.update(ref,d):b.set(ref,{...d,ownerId:uid,status:"approved",rented:false,createdAt:now()});
     b.set(doc(db,"private",ref.id),{ownerId:uid,phone:F.phone.value});
-    b.set(doc(db,"photos",ref.id),{list:await Promise.all(files.map(x=>shrink(x,1000,.65)))});
-    await b.commit();await log("add",ref.id);
-    f.reset();$("form").close();alert("Submitted. It will appear after approval.");
-  }finally{btn.disabled=false}
+    await b.commit();await log(editing?"edit":"add",{id:ref.id,title:d.title});
+    $("form").close();await load();alert(T("Saved. Your listing is live."));
+  }finally{$("send").disabled=false}
 });
-</script>
-</body>
-</html>
+load().then(()=>{const i=items.find(x=>x.id===new URLSearchParams(location.search).get("l"));if(i)open(i)}).catch(()=>$("list").textContent="Could not load listings.");
+if(!store("visited"))setDoc(doc(db,"stats","visits"),{n:increment(1)},{merge:true}).then(()=>store("visited","1")).catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+let dp;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("install").hidden=false});
+$("install").onclick=async()=>{await dp.prompt();$("install").hidden=true};
+addEventListener("appinstalled",()=>setDoc(doc(db,"stats","installs"),{n:increment(1)},{merge:true}).catch(()=>{}));
+</script></body></html>
