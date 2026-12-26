@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocoRent</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#17202e;--mu:#667085;--br:#dde2ea;--pr:#1565c0;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#181d25;--tx:#eef1f6;--mu:#9aa4b5;--br:#2c3441;--pr:#3b82d6}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--br)}
+main{padding:12px;max-width:640px;margin:auto}
+button,input,select,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--br);background:var(--card);color:var(--tx)}
+button.p{background:var(--pr);color:#fff;border-color:var(--pr)}
+input,select,textarea{width:100%;margin:5px 0}input[type=checkbox]{width:auto}
+.c{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:12px;margin:10px 0}
+.c img{width:100%;border-radius:8px;margin-bottom:6px}small{color:var(--mu)}
+.r{display:flex;gap:8px;margin-top:8px}.r button{flex:1}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:12px;width:92%;max-width:480px}
+</style>
+</head>
+<body>
+<header><b>LocoRent</b><span><button id="auth">Sign in</button> <button class="p" id="add">Add listing</button></span></header>
+<main>
+<select id="filter"><option value="">All categories</option></select>
+<div class="c"><small>See the item or property yourself before paying any advance. LocoRent takes no part in payments.</small></div>
+<div id="list">Loading...</div>
+</main>
+<dialog id="terms">
+<h3>Privacy Policy and Terms (v1)</h3>
+<p>We record your name, email, sign-in time, agreement to these terms, listings you add, edit or delete, and your Call or WhatsApp taps. Only the app admin can see these records. Your phone number is shown only to signed-in users who tap Call or WhatsApp.</p>
+<p>List only items you have the right to rent. Vehicles need a valid rental permit. LocoRent is not a party to any deal or payment.</p>
+<p>To delete your data, contact the admin from the email you signed in with.</p>
+<div class="r"><button id="no">Cancel</button><button class="p" id="yes">I agree</button></div>
+</dialog>
+<dialog id="form"><form id="f">
+<h3>Add listing</h3>
+<select name="category" required></select>
+<input name="title" placeholder="Title" maxlength="60" required>
+<input name="rent" placeholder="Rent, e.g. 3000 per month" maxlength="40" required>
+<input name="area" placeholder="Village / Area" maxlength="60" required>
+<input name="pin" placeholder="Pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" required>
+<input name="place" placeholder="City, District, State" readonly required>
+<input name="phone" placeholder="10-digit mobile number" inputmode="numeric" pattern="[6-9][0-9]{9}" required>
+<label>Photos (up to 3)<input type="file" name="photos" accept="image/*" multiple required></label>
+<label id="permit" hidden><input type="checkbox" name="permit"> I have a valid permit to rent this vehicle</label>
+<div class="r"><button type="button" id="close">Cancel</button><button class="p">Submit</button></div>
+</form></dialog>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,query,where,limit,writeBatch,serverTimestamp as now} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.firebaseapp.com",projectId:"locorent",storageBucket:"locorent.firebasestorage.app",messagingSenderId:"695663246678",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const cats=["Room / House","Shop / Godown","Function items","Farm machines","Vehicle"];
+const f=$("f"),F=f.elements;
+cats.forEach(c=>{$("filter").add(new Option(c));F.category.add(new Option(c))});
+let items=[];
+
+const log=(type,listingId="")=>addDoc(collection(db,"events"),{uid:auth.currentUser.uid,email:auth.currentUser.email,type,listingId,at:now()});
+
+async function ready(){
+  if(!auth.currentUser){await signInWithPopup(auth,new GoogleAuthProvider());await log("sign-in")}
+  const u=auth.currentUser,ref=doc(db,"consents",u.uid+"_v1");
+  if((await getDoc(ref)).exists())return true;
+  $("terms").showModal();
+  const ok=await new Promise(r=>{$("yes").onclick=()=>r(true);$("no").onclick=()=>r(false);$("terms").oncancel=()=>r(false)});
+  $("terms").close();
+  if(ok)await setDoc(ref,{uid:u.uid,name:u.displayName,email:u.email,version:"v1",at:now()});
+  return ok;
+}
+const run=fn=>async e=>{e?.preventDefault();try{await fn(e)}catch(x){alert("Something went wrong: "+(x.code||x.message))}};
+
+function show(){
+  const c=$("filter").value,a=items.filter(i=>!c||i.category===c);
+  $("list").innerHTML=a.map(i=>`<div class="c"><img src="${esc(i.thumb)}" alt=""><b>${esc(i.title)}</b><br>${esc(i.rent)}<br><small>${esc(i.category)} | ${esc(i.area)}, ${esc(i.place)} - ${esc(i.pin)}</small><div class="r"><button class="p" data-id="${i.id}" data-t="call">Call</button><button data-id="${i.id}" data-t="whatsapp">WhatsApp</button></div></div>`).join("")||"No listings yet.";
+}
+async function load(){
+  const s=await getDocs(query(collection(db,"listings"),where("status","==","approved"),limit(50)));
+  items=s.docs.map(d=>({...d.data(),id:d.id}));show();
+}
+$("filter").onchange=show;
+load().catch(()=>$("list").textContent="Could not load listings.");
+
+$("list").onclick=run(async e=>{
+  const {id,t}=e.target.dataset;if(!id||!await ready())return;
+  const uid=auth.currentUser.uid;
+  await setDoc(doc(db,"access",uid+"_"+id),{uid,listingId:id,at:now()});
+  await log(t,id);
+  const n=(await getDoc(doc(db,"private",id))).data().phone;
+  location.href=t==="call"?"tel:+91"+n:"https://wa.me/91"+n;
+});
+
+onAuthStateChanged(auth,u=>$("auth").textContent=u?"Sign out":"Sign in");
+$("auth").onclick=run(async()=>auth.currentUser?signOut(auth):ready());
+$("add").onclick=run(async()=>{if(await ready())$("form").showModal()});
+$("close").onclick=()=>$("form").close();
+F.category.onchange=()=>{const v=F.category.value==="Vehicle";$("permit").hidden=!v;F.permit.required=v};
+
+F.pin.oninput=async()=>{
+  F.place.value="";const p=F.pin.value;if(p.length!==6)return;
+  try{const o=(await(await fetch("https://api.postalpincode.in/pincode/"+p)).json())[0].PostOffice[0];
+    if(F.pin.value===p)F.place.value=`${o.Block&&o.Block!=="NA"?o.Block:o.Name}, ${o.District}, ${o.State}`;
+  }catch{F.place.readOnly=false;F.place.placeholder="Type City, District, State"}
+};
+async function shrink(file,size,q){
+  const b=await createImageBitmap(file),k=Math.min(1,size/Math.max(b.width,b.height)),c=document.createElement("canvas");
+  c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",q);
+}
+f.onsubmit=run(async()=>{
+  const btn=f.querySelector(".p");if(!F.place.value)return alert("Enter a valid pincode");
+  btn.disabled=true;
+  try{
+    const files=[...F.photos.files].slice(0,3),ref=doc(collection(db,"listings")),uid=auth.currentUser.uid,b=writeBatch(db);
+    const d={ownerId:uid,status:"pending",createdAt:now(),thumb:await shrink(files[0],480,.6)};
+    for(const k of["category","title","rent","area","pin","place"])d[k]=F[k].value.trim();
+    b.set(ref,d);
+    b.set(doc(db,"private",ref.id),{ownerId:uid,phone:F.phone.value});
+    b.set(doc(db,"photos",ref.id),{list:await Promise.all(files.map(x=>shrink(x,1000,.65)))});
+    await b.commit();await log("add",ref.id);
+    f.reset();$("form").close();alert("Submitted. It will appear after approval.");
+  }finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
