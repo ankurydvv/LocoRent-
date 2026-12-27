@@ -1,32 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRent Admin</title>
-<style>:root{color-scheme:light dark}body{font-family:system-ui;margin:12px}button{padding:8px;margin:2px}div.t{overflow-x:auto}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #8886;padding:5px;white-space:nowrap}</style></head><body>
-<h2>LocoRent Admin</h2><button id="go">Sign in with Google</button><div id="out"></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRent Admin</title><link rel="icon" href="logo.png">
+<style>:root{--bg:#f4f5fb;--c:#fff;--tx:#161a2e;--br:#e2e4f0;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#0b0d1a;--c:#161a2e;--tx:#eef0fa;--br:#2b3052}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;gap:10px;align-items:center;padding:14px;color:#fff;background:linear-gradient(135deg,#312e81,#0f8f9e)}header img{height:34px;background:#fff;border-radius:9px;padding:3px}header b{flex:1}
+button,input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--br);background:var(--c);color:var(--tx)}
+main{padding:12px;max-width:1000px;margin:auto}input{width:100%;margin:8px 0}
+.s{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.s div{background:var(--c);border:1px solid var(--br);border-radius:14px;padding:12px;font-size:12px}.s b{display:block;font-size:24px;color:#6366f1}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:12px}nav button{white-space:nowrap;border-radius:20px}nav .on{background:#4338ca;color:#fff}
+.t{overflow-x:auto;background:var(--c);border:1px solid var(--br);border-radius:14px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 10px;border-bottom:1px solid var(--br);text-align:left;white-space:nowrap}th{font-size:11px;text-transform:uppercase;opacity:.7}a{color:#6366f1;cursor:pointer;text-decoration:underline}</style></head><body>
+<header><img src="logo.png" alt=""><b>LocoRent Admin</b><button id="go">Sign in</button></header><main id="out">Sign in with your admin Google account.</main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,getDocs,writeBatch,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.firebaseapp.com",projectId:"locorent",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
-const auth=getAuth(app),db=getFirestore(app),out=document.getElementById("out");
+const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const all=async(c,...q)=>(await getDocs(query(collection(db,c),...q))).docs.map(d=>({...d.data(),id:d.id}));
-const time=t=>t?t.toDate().toLocaleString("en-IN"):"";
-const table=(h,head,rows)=>`<h3>${h} (${rows.length})</h3><div class="t"><table><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.join("")}</tr>`).join("")}</table></div>`;
-const td=x=>`<td>${esc(x)}</td>`;
+const time=t=>t?t.toDate().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"";
+let T={},tab="Contacts",q="",stats;
+const who=e=>({u:e||"unknown"});
 async function load(){
-  const [ev,ls,cs,rp,v,ins]=await Promise.all([all("events",orderBy("at","desc"),limit(1000)),all("listings"),all("consents"),all("reports"),getDoc(doc(db,"stats","visits")),getDoc(doc(db,"stats","installs"))]);
-  const who=Object.fromEntries(cs.map(c=>[c.uid,c.name+" ("+c.email+")"])),owner=Object.fromEntries(ls.map(l=>[l.id,who[l.ownerId]]));
-  const taps={};ev.filter(e=>e.type==="call"||e.type==="whatsapp").forEach(e=>{const k=e.uid+e.listingId;taps[k]??={e,call:0,whatsapp:0};taps[k][e.type]++});
-  out.innerHTML=`<p>Visitors: ${v.data()?.n||0} | Installs: ${ins.data()?.n||0} | Users: ${cs.length} | Listings: ${ls.length}</p>`
-  +table("Who contacted whom",["User","Listing","Owner","Calls","WhatsApp","Last"],Object.values(taps).map(t=>[who[t.e.uid]||t.e.email,t.e.title,owner[t.e.listingId]||"deleted",t.call,t.whatsapp,time(t.e.at)].map(td)))
-  +table("Reports",["Time","User","Listing","Complaint"],rp.map(r=>[time(r.at),r.email,r.title,r.text].map(td)))
-  +table("Listings",["Title","Owner","Area","Action"],ls.map(l=>[td(l.title),td(who[l.ownerId]),td(l.area+", "+l.place),`<td><button data-id="${l.id}">Delete</button></td>`]))
-  +table("Agreements",["Name","Email","Version","Time"],cs.map(c=>[c.name,c.email,c.version,time(c.at)].map(td)))
-  +table("Activity",["Time","User","Action","Listing"],ev.map(e=>[time(e.at),e.email,e.type,e.title].map(td)));
+  $("out").textContent="Loading...";
+  const [ev,ls,cs,rp,ph,rt,v,ins]=await Promise.all([all("events",orderBy("at","desc"),limit(5000)),all("listings"),all("consents"),all("reports"),all("private"),all("ratings"),getDoc(doc(db,"stats","visits")),getDoc(doc(db,"stats","installs"))]);
+  const U=Object.fromEntries(cs.map(c=>[c.uid,c])),L=Object.fromEntries(ls.map(l=>[l.id,l])),P=Object.fromEntries(ph.map(p=>[p.id,p.phone]));
+  const mail=id=>U[id]?.email||"";
+  const contacts=ev.filter(e=>e.type==="call"||e.type==="whatsapp").map(e=>({...e,lister:mail(e.ownerId||L[e.listingId]?.ownerId)}));
+  const n=(a,f)=>a.filter(f).length;
+  stats={Visitors:v.data()?.n||0,Installs:ins.data()?.n||0,Users:cs.length,Listings:ls.length,Calls:n(contacts,e=>e.type==="call"),WhatsApp:n(contacts,e=>e.type==="whatsapp"),Reports:rp.length};
+  T={
+   Contacts:[["Date and time","Who contacted","Type","Listing","Lister","Times"],contacts.map(e=>[time(e.at),who(e.email),e.type,e.title,who(e.lister),n(contacts,x=>x.uid===e.uid&&x.listingId===e.listingId)])],
+   Users:[["Email","Name","Agreed on","Last sign-in","Listings","Contacted others","Was contacted"],cs.map(c=>[who(c.email),c.name,time(c.at),time(ev.find(e=>e.uid===c.uid&&e.type==="sign-in")?.at),n(ls,l=>l.ownerId===c.uid),n(contacts,e=>e.uid===c.uid),n(contacts,e=>e.lister===c.email)])],
+   Listings:[["Listed on","Title","Type","Category","Lister email","Lister name","Phone","Address","Rent","Calls","WhatsApp","Rating",""],ls.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(l=>{const c=contacts.filter(e=>e.listingId===l.id),r=rt.filter(x=>x.listingId===l.id);return[time(l.createdAt),l.title,l.kind||"rent",l.category,who(mail(l.ownerId)),l.owner,P[l.id],l.area+", "+l.place+" "+l.pin,l.rent,n(c,e=>e.type==="call"),n(c,e=>e.type==="whatsapp"),r.length?(r.reduce((s,x)=>s+x.stars,0)/r.length).toFixed(1):"",{del:l.id}]})],
+   Reports:[["Date and time","From","Listing","Message"],rp.sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0)).map(r=>[time(r.at),who(r.email),r.title,r.text])],
+   Activity:[["Date and time","Email","Action","Listing"],ev.map(e=>[time(e.at),who(e.email),e.type,e.title])]
+  };
+  draw();
 }
-out.onclick=async e=>{const id=e.target.dataset.id;if(!id||!confirm("Delete listing?"))return;const b=writeBatch(db);["listings","photos","private"].forEach(c=>b.delete(doc(db,c,id)));await b.commit();load()};
-document.getElementById("go").onclick=async()=>{
-  try{const {user}=await signInWithPopup(auth,new GoogleAuthProvider());
-    if(!(await getDoc(doc(db,"admins",user.uid))).exists())return out.textContent="Not an admin. Your UID: "+user.uid;
-    await load()}catch(x){out.textContent="Error: "+(x.code||x.message)}
+const cell=x=>x?.del?`<button data-del="${x.del}">Delete</button>`:x?.u!==undefined?`<a data-u="${esc(x.u)}">${esc(x.u)}</a>`:esc(x);
+const rows=()=>T[tab][1].filter(r=>r.map(x=>x?.u??x).join(" ").toLowerCase().includes(q.toLowerCase()));
+function table(){const r=rows();$("tb").innerHTML=`<p>${r.length} records</p><div class="t"><table><tr>${T[tab][0].map(h=>`<th>${h}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${cell(y)}</td>`).join("")}</tr>`).join("")}</table></div>`}
+function draw(){
+  $("out").innerHTML=`<div class="s">${Object.entries(stats).map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("")}</div><nav>${Object.keys(T).map(k=>`<button data-tab="${k}" class="${k===tab?"on":""}">${k}</button>`).join("")}<button data-csv>Download CSV</button><button data-re>Refresh</button></nav><input id="q" placeholder="Search by email, listing, date" value="${esc(q)}"><div id="tb"></div>`;
+  $("q").oninput=e=>{q=e.target.value;table()};table();
+}
+$("out").onclick=async e=>{
+  const d=e.target.dataset;
+  if(d.tab){tab=d.tab;q="";draw()}
+  if(d.u!==undefined){tab="Contacts";q=d.u;draw()}
+  if("re" in d)load();
+  if("csv" in d){const text=[T[tab][0],...rows()].map(r=>r.map(x=>{let v=String(x?.del?"":x?.u??x??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv"}));a.download=tab+".csv";a.click()}
+  if(d.del&&confirm("Delete this listing?")){const b=writeBatch(db);["listings","photos","private"].forEach(c=>b.delete(doc(db,c,d.del)));await b.commit();load()}
+};
+$("go").onclick=async()=>{
+  try{const {user}=await signInWithPopup(auth,new GoogleAuthProvider());$("go").textContent=user.email;
+    if(!(await getDoc(doc(db,"admins",user.uid))).exists())return $("out").textContent="Not an admin. Your UID: "+user.uid;
+    await load()}catch(x){$("out").textContent="Error: "+(x.code||x.message)}
 };
 </script></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRent</title><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1565c0">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRent</title><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4338ca">
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--tx:#14213d;--mu:#64708a;--br:#dfe5ef;--pr:#1565c0;--ac:#f26a21}
 :root[data-theme=dark]{--bg:#0d1015;--card:#171c25;--tx:#eef2f8;--mu:#98a3b8;--br:#2a3342;--pr:#3b86dc}
@@ -15,7 +15,7 @@ svg{width:28px;height:28px;fill:none;stroke:var(--pr);stroke-width:1.8;stroke-li
 .c{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:12px;margin:10px 0}
 .c img{width:100%;height:180px;object-fit:cover;border-radius:10px}
 .pr{font-size:19px;font-weight:700;color:var(--ac)}small{color:var(--mu)}
-.r{display:flex;gap:8px;margin-top:8px}.r>*{flex:1}
+.r{flex-wrap:wrap;display:flex;gap:8px;margin-top:8px}.r>*{flex:1}
 #add{position:fixed;right:16px;bottom:18px;background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
 dialog{width:94%;max-width:520px;background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:14px}
 .sw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}.sw img{width:100%;flex:none;scroll-snap-align:start;border-radius:10px}
@@ -45,18 +45,32 @@ nav button{flex:1;display:grid;justify-items:center;gap:2px;border:0;background:
 nav svg{width:22px;height:22px;stroke:currentColor}nav button.p{background:none;color:var(--pr);font-weight:700}
 #add{position:static;background:none;border:0;color:var(--ac);font-weight:700}
 dialog{border-radius:20px;padding:16px;max-height:90vh}dialog::backdrop{background:#0009}
+
+:root{--pr:#4338ca;--bg:#f5f5fc}
+header{background:#4338ca}.hero{background:linear-gradient(160deg,#4338ca,#0f8f9e)}.g svg{background:#4338ca14}
+.g{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+:root[data-theme=dark]{--bg:#0b0d1a;--card:#161a2e;--br:#2b3052;--pr:#818cf8}
+[data-theme=dark] body{background:radial-gradient(circle at 100% 0,#1f1a4a,transparent 55%),radial-gradient(circle at 0 100%,#0c3340,transparent 55%),#0b0d1a fixed}
+[data-theme=dark] header{background:#1e1b4b}[data-theme=dark] .hero{background:linear-gradient(160deg,#1e1b4b,#0e4a57)}
+[data-theme=dark] .g button,[data-theme=dark] #list .c{background:linear-gradient(145deg,#1b2040,#131729)}
+[data-theme=dark] button.p{background:linear-gradient(135deg,#4f46e5,#0e8a9a);border:0}[data-theme=dark] nav button.p{background:none}
 </style></head><body>
 <header style="flex-wrap:wrap"><b style="display:flex;align-items:center;gap:6px;font-size:18px"><img src="logo.png" alt="" height="34">Loco<i style="margin-left:-6px">Rent</i></b><span><select id="lang" style="width:auto"><option value="">English</option><option value="0">हिन्दी</option><option value="1">বাংলা</option><option value="2">मराठी</option><option value="3">اردو</option></select> <button id="theme" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M12 8h6M12 12h8M12 16h6"/></svg></button><button id="auth">Sign in</button></span></header>
 <div class="hero"><div><h2>Rent anything nearby</h2><p>Rooms, shops, farm machines and more</p><input id="q" type="search" placeholder="Search area, city, pincode or item"></div></div>
 <main>
-<button id="install" class="p" style="width:100%;margin-bottom:8px" hidden>Install app</button>
+<button id="install" class="p" style="width:100%;margin-bottom:8px">Install app</button>
+<h3 style="margin:4px 0 8px">What do you need?</h3>
 <div class="g" id="cats"></div>
 <div class="bar"><h3>Latest listings</h3><input id="max" type="number" placeholder="Max rent"></div>
+<button id="area" style="width:100%;margin-top:8px">All areas</button>
+<button id="stale" class="p" style="width:100%;margin-top:8px" hidden>Is your listing still available? Please confirm</button>
 <div class="note">See the item or property yourself before paying any advance. LocoRent takes no part in payments.</div>
 <div id="list"><div class="spin"></div></div>
 <p style="text-align:center"><a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms</a></p>
 </main>
 <nav><button id="home" class="p"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg>Home</button><button id="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button><button id="add"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v8M8 12h8"/></svg>Add listing</button><button id="mine"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>My listings</button></nav>
+<dialog id="where"><form><h3>Where do you need it?</h3><input name="pin" placeholder="Pincode" inputmode="numeric" pattern="[1-9][0-9]{5}"><button type="button" id="here" style="width:100%">Use my location</button><select name="state"></select><select name="district"></select><input name="city" list="sl" placeholder="City / Tehsil"><datalist id="sl"></datalist><div class="r"><button type="button" id="wx">Close</button><button type="button" id="all">All areas</button><button class="p">Show results</button></div></form></dialog>
+<dialog id="bk"><h3>Booked dates</h3><input type="date" id="from"><input type="date" id="to"><div class="r"><button id="bx">Close</button><button id="bclear">Clear all</button><button class="p" id="badd">Add</button></div></dialog>
 <dialog id="view"></dialog>
 <dialog id="terms"><h3>Privacy Policy and Terms (v1)</h3>
 <p>We record your name, email, sign-in time, agreement to these terms, listings you add, edit or delete, reports, and every Call or WhatsApp tap (who, which listing, when). Only the app admin can see these records. Your number is shown only to signed-in users who tap Call or WhatsApp.</p>
@@ -65,14 +79,15 @@ dialog{border-radius:20px;padding:16px;max-height:90vh}dialog::backdrop{backgrou
 <p><a href="privacy.html" target="_blank">Privacy Policy</a> | <a href="terms.html" target="_blank">Terms</a></p>
 <div class="r"><button id="no">Cancel</button><button class="p" id="yes">I agree</button></div></dialog>
 <dialog id="form"><form id="f"><h3 id="ft">Add listing</h3>
-<select name="category"></select>
+<label><input type="checkbox" name="wanted"> I need this item (wanted post)</label><select name="category"></select>
 <input name="title" placeholder="Title" maxlength="60" required>
 <div class="r"><input name="price" type="number" min="1" placeholder="Rent in Rs" required><select name="per"><option>month</option><option>day</option><option>hour</option><option>event</option></select></div>
-<input name="area" placeholder="Village / Area" maxlength="60" required>
+<input name="owner" placeholder="Your name" maxlength="40" required>
 <input name="pin" placeholder="Pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" required>
-<input name="place" placeholder="City, District, State" required>
+<select name="state" required></select><select name="district" required></select><input name="city" list="cl" placeholder="City / Tehsil" maxlength="40" required><datalist id="cl"></datalist><input name="area" placeholder="Area / Sector / Village" maxlength="60" required>
 <input name="phone" placeholder="10-digit mobile number" inputmode="numeric" pattern="[6-9][0-9]{9}" required>
-<label>Photos (up to 3)<input type="file" name="photos" accept="image/*" multiple></label>
+<input name="deposit" type="number" min="0" placeholder="Security deposit in Rs (optional)"><div id="room" hidden><select name="furnish"><option value="">Furnishing</option><option value="Furnished">Furnished</option><option value="Semi furnished">Semi furnished</option><option value="Unfurnished">Unfurnished</option></select><select name="tenant"><option value="">Suitable for</option><option value="Family">Family</option><option value="Bachelors">Bachelors</option><option value="Anyone">Anyone</option></select></div>
+<label>Photos (up to 5)<input type="file" name="photos" accept="image/*" multiple></label>
 <label id="permit" hidden><input type="checkbox" name="permit"> I have a valid permit to rent this vehicle</label>
 <div class="r"><button type="button" id="close">Cancel</button><button class="p" id="send">Save</button></div></form></dialog>
 <script type="module">
@@ -89,14 +104,14 @@ const saved=()=>JSON.parse(store("saved")||"[]");
 const theme=t=>document.documentElement.dataset.theme=t;
 theme(store("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
 $("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";theme(t);store("theme",t)};
-const D={"Home": ["होम", "হোম", "होम", "ہوم"], "Rent anything nearby": ["आस-पास किराये पर पाएँ", "কাছাকাছি ভাড়া নিন", "जवळपास भाड्याने घ्या", "قریب ہی کرائے پر لیں"], "Rooms, shops, farm machines and more": ["कमरे, दुकान, खेती की मशीन और बहुत कुछ", "ঘর, দোকান, কৃষি যন্ত্র ও আরও অনেক", "खोल्या, दुकाने, शेती यंत्रे आणि बरेच काही", "کمرے، دکانیں، زرعی مشینیں اور مزید"], "Latest listings": ["नई लिस्टिंग", "নতুন লিস্টিং", "नवीन लिस्टिंग", "نئی لسٹنگ"],"Sign in":["साइन इन","সাইন ইন","साइन इन","سائن ان"],"Sign out":["साइन आउट","সাইন আউট","साइन आउट","سائن آؤٹ"],"My listings":["मेरी लिस्टिंग","আমার লিস্টিং","माझ्या लिस्टिंग","میری لسٹنگ"],"Theme":["थीम","থিম","थीम","تھیم"],"Add listing":["लिस्टिंग जोड़ें","লিস্টিং যোগ করুন","लिस्टिंग जोडा","لسٹنگ شامل کریں"],"Edit listing":["लिस्टिंग बदलें","লিস্টিং সম্পাদনা","लिस्टिंग बदला","لسٹنگ بدلیں"],"Install app":["ऐप इंस्टॉल करें","অ্যাপ ইনস্টল করুন","ॲप इंस्टॉल करा","ایپ انسٹال کریں"],"Search area, city, pincode or item":["इलाका, शहर, पिनकोड या सामान खोजें","এলাকা, শহর, পিনকোড বা জিনিস খুঁজুন","भाग, शहर, पिनकोड किंवा वस्तू शोधा","علاقہ، شہر، پن کوڈ یا سامان تلاش کریں"],"Room / House":["कमरा / घर","ঘর / বাড়ি","खोली / घर","کمرہ / گھر"],"Shop / Godown":["दुकान / गोदाम","দোকান / গুদাম","दुकान / गोदाम","دکان / گودام"],"Function items":["फंक्शन का सामान","অনুষ্ঠানের জিনিস","कार्यक्रमाचे साहित्य","تقریب کا سامان"],"Farm machines":["खेती की मशीन","কৃষি যন্ত্র","शेती यंत्रे","زرعی مشینیں"],"Vehicle":["गाड़ी","গাড়ি","वाहन","گاڑی"],"Max rent":["अधिकतम किराया","সর্বোচ্চ ভাড়া","कमाल भाडे","زیادہ سے زیادہ کرایہ"],"Saved":["सेव किए हुए","সংরক্ষিত","सेव्ह केलेले","محفوظ"],"See the item or property yourself before paying any advance. LocoRent takes no part in payments.":["एडवांस देने से पहले सामान या जगह खुद देखें। पैसे के लेन-देन में LocoRent शामिल नहीं है।","অগ্রিম দেওয়ার আগে নিজে দেখে নিন। টাকার লেনদেনে LocoRent যুক্ত নয়।","आगाऊ रक्कम देण्यापूर्वी स्वतः पाहा. पैशांच्या व्यवहारात LocoRent सहभागी नाही.","پیشگی رقم دینے سے پہلے خود دیکھیں۔ لین دین میں LocoRent شامل نہیں۔"],"No listings found.":["कोई लिस्टिंग नहीं मिली।","কোনো লিস্টিং পাওয়া যায়নি।","लिस्टिंग सापडली नाही.","کوئی لسٹنگ نہیں ملی۔"],"Available":["उपलब्ध","উপলব্ধ","उपलब्ध","دستیاب"],"Rented out":["किराये पर दिया","ভাড়া হয়ে গেছে","भाड्याने दिले","کرائے پر دیا"],"Call":["कॉल","কল","कॉल","کال"],"Share":["शेयर","শেয়ার","शेअर","شیئر"],"Save":["सेव","সংরক্ষণ","सेव्ह","محفوظ کریں"],"Unsave":["सेव हटाएँ","সরান","काढा","ہٹائیں"],"Report":["शिकायत","অভিযোগ","तक्रार","شکایت"],"Close":["बंद करें","বন্ধ করুন","बंद करा","بند کریں"],"Cancel":["रद्द करें","বাতিল","रद्द करा","منسوخ"],"I agree":["मैं सहमत हूँ","আমি সম্মত","मी सहमत आहे","میں متفق ہوں"],"Edit":["बदलें","সম্পাদনা","बदला","ترمیم"],"Delete":["हटाएँ","মুছুন","हटवा","حذف"],"Mark rented":["किराये पर गया","ভাড়া হয়েছে","भाड्याने गेले","کرائے پر گیا"],"Mark available":["उपलब्ध करें","উপলব্ধ করুন","उपलब्ध करा","دستیاب کریں"],"Title":["शीर्षक","শিরোনাম","शीर्षक","عنوان"],"Rent in Rs":["किराया (रुपये)","ভাড়া (টাকা)","भाडे (रुपये)","کرایہ (روپے)"],"Village / Area":["गाँव / इलाका","গ্রাম / এলাকা","गाव / भाग","گاؤں / علاقہ"],"Pincode":["पिनकोड","পিনকোড","पिनकोड","پن کوڈ"],"City, District, State":["शहर, जिला, राज्य","শহর, জেলা, রাজ্য","शहर, जिल्हा, राज्य","شہر، ضلع، ریاست"],"10-digit mobile number":["10 अंकों का मोबाइल नंबर","১০ অঙ্কের মোবাইল নম্বর","१० अंकी मोबाईल नंबर","10 ہندسوں کا موبائل نمبر"],"Delete this listing?":["यह लिस्टिंग हटाएँ?","লিস্টিংটি মুছবেন?","ही लिस्टिंग हटवायची?","یہ لسٹنگ حذف کریں؟"],"Report sent.":["शिकायत भेज दी।","অভিযোগ পাঠানো হয়েছে।","तक्रार पाठवली.","شکایت بھیج دی گئی۔"],"Saved. Your listing is live.":["सेव हो गया। आपकी लिस्टिंग लाइव है।","সংরক্ষিত। আপনার লিস্টিং লাইভ।","सेव्ह झाले. तुमची लिस्टिंग लाइव्ह आहे.","محفوظ ہو گیا۔ لسٹنگ لائیو ہے۔"],"What is wrong? (report or complaint)":["क्या दिक्कत है?","সমস্যা কী?","काय अडचण आहे?","کیا مسئلہ ہے؟"],"Request data deletion":["मेरा डेटा हटाने का अनुरोध","আমার তথ্য মোছার অনুরোধ","माझा डेटा हटवण्याची विनंती","ڈیٹا حذف کرنے کی درخواست"]};
+const D={"I need this item (wanted post)": ["मुझे यह चीज़ चाहिए", "আমার এটি দরকার", "मला हे हवे आहे", "مجھے یہ چیز چاہیے"], "Wanted": ["चाहिए", "দরকার", "हवे आहे", "درکار"], "Security deposit in Rs (optional)": ["सिक्योरिटी जमा (वैकल्पिक)", "জামানত (ঐচ্ছিক)", "अनामत रक्कम (ऐच्छिक)", "ضمانتی رقم (اختیاری)"], "Furnishing": ["फर्निशिंग", "আসবাব", "फर्निचर", "فرنیچر"], "Furnished": ["फर्निश्ड", "সুসজ্জিত", "फर्निश्ड", "فرنشڈ"], "Semi furnished": ["आधा फर्निश्ड", "আংশিক সজ্জিত", "अर्ध फर्निश्ड", "نیم فرنشڈ"], "Unfurnished": ["बिना फर्नीचर", "আসবাবহীন", "फर्निचर नाही", "بغیر فرنیچر"], "Suitable for": ["किसके लिए", "কার জন্য", "कोणासाठी", "کس کے لیے"], "Family": ["परिवार", "পরিবার", "कुटुंब", "خاندان"], "Bachelors": ["बैचलर", "ব্যাচেলর", "बॅचलर", "بیچلر"], "Anyone": ["कोई भी", "যে কেউ", "कोणीही", "کوئی بھی"], "Booked dates": ["बुक तारीखें", "বুক করা তারিখ", "बुक तारखा", "بک تاریخیں"], "Clear all": ["सब हटाएँ", "সব মুছুন", "सर्व काढा", "سب ہٹائیں"], "Add": ["जोड़ें", "যোগ করুন", "जोडा", "شامل کریں"], "Rating": ["रेटिंग", "রেটিং", "रेटिंग", "درجہ بندی"], "Contact the owner first, then rate.": ["पहले मालिक से संपर्क करें, फिर रेटिंग दें।", "আগে যোগাযোগ করুন, তারপর রেটিং দিন।", "आधी मालकाशी संपर्क करा, मग रेटिंग द्या.", "پہلے مالک سے رابطہ کریں، پھر درجہ دیں۔"], "Still available": ["अभी उपलब्ध है", "এখনও আছে", "अजूनही उपलब्ध", "اب بھی دستیاب"], "Is your listing still available? Please confirm": ["क्या आपकी लिस्टिंग अभी उपलब्ध है?", "আপনার লিস্টিং কি এখনও আছে?", "तुमची लिस्टिंग अजून उपलब्ध आहे का?", "کیا آپ کی لسٹنگ اب بھی دستیاب ہے؟"],"Your name": ["आपका नाम", "আপনার নাম", "तुमचे नाव", "آپ کا نام"], "Select state": ["राज्य चुनें", "রাজ্য বাছুন", "राज्य निवडा", "ریاست چنیں"], "Select district": ["जिला चुनें", "জেলা বাছুন", "जिल्हा निवडा", "ضلع چنیں"], "City / Tehsil": ["शहर / तहसील", "শহর / তহসিল", "शहर / तालुका", "شہر / تحصیل"], "Area / Sector / Village": ["इलाका / सेक्टर / गाँव", "এলাকা / সেক্টর / গ্রাম", "भाग / सेक्टर / गाव", "علاقہ / سیکٹر / گاؤں"], "What do you need?": ["आपको क्या चाहिए?", "কী দরকার?", "काय हवे आहे?", "آپ کو کیا چاہیے؟"], "Where do you need it?": ["कहाँ चाहिए?", "কোথায় দরকার?", "कुठे हवे आहे?", "کہاں چاہیے؟"], "Use my location": ["मेरी लोकेशन लें", "আমার অবস্থান", "माझे लोकेशन वापरा", "میرا مقام"], "All areas": ["सभी इलाके", "সব এলাকা", "सर्व भाग", "تمام علاقے"], "Show results": ["नतीजे देखें", "ফলাফল দেখুন", "निकाल पहा", "نتائج دیکھیں"],"Home": ["होम", "হোম", "होम", "ہوم"], "Rent anything nearby": ["आस-पास किराये पर पाएँ", "কাছাকাছি ভাড়া নিন", "जवळपास भाड्याने घ्या", "قریب ہی کرائے پر لیں"], "Rooms, shops, farm machines and more": ["कमरे, दुकान, खेती की मशीन और बहुत कुछ", "ঘর, দোকান, কৃষি যন্ত্র ও আরও অনেক", "खोल्या, दुकाने, शेती यंत्रे आणि बरेच काही", "کمرے، دکانیں، زرعی مشینیں اور مزید"], "Latest listings": ["नई लिस्टिंग", "নতুন লিস্টিং", "नवीन लिस्टिंग", "نئی لسٹنگ"],"Sign in":["साइन इन","সাইন ইন","साइन इन","سائن ان"],"Sign out":["साइन आउट","সাইন আউট","साइन आउट","سائن آؤٹ"],"My listings":["मेरी लिस्टिंग","আমার লিস্টিং","माझ्या लिस्टिंग","میری لسٹنگ"],"Theme":["थीम","থিম","थीम","تھیم"],"Add listing":["लिस्टिंग जोड़ें","লিস্টিং যোগ করুন","लिस्टिंग जोडा","لسٹنگ شامل کریں"],"Edit listing":["लिस्टिंग बदलें","লিস্টিং সম্পাদনা","लिस्टिंग बदला","لسٹنگ بدلیں"],"Install app":["ऐप इंस्टॉल करें","অ্যাপ ইনস্টল করুন","ॲप इंस्टॉल करा","ایپ انسٹال کریں"],"Search area, city, pincode or item":["इलाका, शहर, पिनकोड या सामान खोजें","এলাকা, শহর, পিনকোড বা জিনিস খুঁজুন","भाग, शहर, पिनकोड किंवा वस्तू शोधा","علاقہ، شہر، پن کوڈ یا سامان تلاش کریں"],"Room / House":["कमरा / घर","ঘর / বাড়ি","खोली / घर","کمرہ / گھر"],"Shop / Godown":["दुकान / गोदाम","দোকান / গুদাম","दुकान / गोदाम","دکان / گودام"],"Function items":["फंक्शन का सामान","অনুষ্ঠানের জিনিস","कार्यक्रमाचे साहित्य","تقریب کا سامان"],"Farm machines":["खेती की मशीन","কৃষি যন্ত্র","शेती यंत्रे","زرعی مشینیں"],"Vehicle":["गाड़ी","গাড়ি","वाहन","گاڑی"],"Max rent":["अधिकतम किराया","সর্বোচ্চ ভাড়া","कमाल भाडे","زیادہ سے زیادہ کرایہ"],"Saved":["सेव किए हुए","সংরক্ষিত","सेव्ह केलेले","محفوظ"],"See the item or property yourself before paying any advance. LocoRent takes no part in payments.":["एडवांस देने से पहले सामान या जगह खुद देखें। पैसे के लेन-देन में LocoRent शामिल नहीं है।","অগ্রিম দেওয়ার আগে নিজে দেখে নিন। টাকার লেনদেনে LocoRent যুক্ত নয়।","आगाऊ रक्कम देण्यापूर्वी स्वतः पाहा. पैशांच्या व्यवहारात LocoRent सहभागी नाही.","پیشگی رقم دینے سے پہلے خود دیکھیں۔ لین دین میں LocoRent شامل نہیں۔"],"No listings found.":["कोई लिस्टिंग नहीं मिली।","কোনো লিস্টিং পাওয়া যায়নি।","लिस्टिंग सापडली नाही.","کوئی لسٹنگ نہیں ملی۔"],"Available":["उपलब्ध","উপলব্ধ","उपलब्ध","دستیاب"],"Rented out":["किराये पर दिया","ভাড়া হয়ে গেছে","भाड्याने दिले","کرائے پر دیا"],"Call":["कॉल","কল","कॉल","کال"],"Share":["शेयर","শেয়ার","शेअर","شیئر"],"Save":["सेव","সংরক্ষণ","सेव्ह","محفوظ کریں"],"Unsave":["सेव हटाएँ","সরান","काढा","ہٹائیں"],"Report":["शिकायत","অভিযোগ","तक्रार","شکایت"],"Close":["बंद करें","বন্ধ করুন","बंद करा","بند کریں"],"Cancel":["रद्द करें","বাতিল","रद्द करा","منسوخ"],"I agree":["मैं सहमत हूँ","আমি সম্মত","मी सहमत आहे","میں متفق ہوں"],"Edit":["बदलें","সম্পাদনা","बदला","ترمیم"],"Delete":["हटाएँ","মুছুন","हटवा","حذف"],"Mark rented":["किराये पर गया","ভাড়া হয়েছে","भाड्याने गेले","کرائے پر گیا"],"Mark available":["उपलब्ध करें","উপলব্ধ করুন","उपलब्ध करा","دستیاب کریں"],"Title":["शीर्षक","শিরোনাম","शीर्षक","عنوان"],"Rent in Rs":["किराया (रुपये)","ভাড়া (টাকা)","भाडे (रुपये)","کرایہ (روپے)"],"Village / Area":["गाँव / इलाका","গ্রাম / এলাকা","गाव / भाग","گاؤں / علاقہ"],"Pincode":["पिनकोड","পিনকোড","पिनकोड","پن کوڈ"],"City, District, State":["शहर, जिला, राज्य","শহর, জেলা, রাজ্য","शहर, जिल्हा, राज्य","شہر، ضلع، ریاست"],"10-digit mobile number":["10 अंकों का मोबाइल नंबर","১০ অঙ্কের মোবাইল নম্বর","१० अंकी मोबाईल नंबर","10 ہندسوں کا موبائل نمبر"],"Delete this listing?":["यह लिस्टिंग हटाएँ?","লিস্টিংটি মুছবেন?","ही लिस्टिंग हटवायची?","یہ لسٹنگ حذف کریں؟"],"Report sent.":["शिकायत भेज दी।","অভিযোগ পাঠানো হয়েছে।","तक्रार पाठवली.","شکایت بھیج دی گئی۔"],"Saved. Your listing is live.":["सेव हो गया। आपकी लिस्टिंग लाइव है।","সংরক্ষিত। আপনার লিস্টিং লাইভ।","सेव्ह झाले. तुमची लिस्टिंग लाइव्ह आहे.","محفوظ ہو گیا۔ لسٹنگ لائیو ہے۔"],"What is wrong? (report or complaint)":["क्या दिक्कत है?","সমস্যা কী?","काय अडचण आहे?","کیا مسئلہ ہے؟"],"Request data deletion":["मेरा डेटा हटाने का अनुरोध","আমার তথ্য মোছার অনুরোধ","माझा डेटा हटवण्याची विनंती","ڈیٹا حذف کرنے کی درخواست"]};
 const lang=store("lang")||"",T=x=>lang?D[x]?.[lang]||x:x;
 function tr(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(lang&&D[k])n.nodeValue=T(k)}el.querySelectorAll("[placeholder]").forEach(x=>x.placeholder=T(x.placeholder))}
 tr(document.body);new MutationObserver(()=>tr(document.body)).observe(document.body,{childList:true,subtree:true});
 $("lang").value=lang;$("lang").onchange=()=>{store("lang",$("lang").value);location.reload()};
 if(lang==="3")document.documentElement.dir="rtl";
 const run=fn=>async e=>{e?.preventDefault();try{await fn(e)}catch(x){alert("Something went wrong: "+(x.code||x.message))}};
-const log=(type,i={})=>addDoc(collection(db,"events"),{uid:auth.currentUser.uid,name:auth.currentUser.displayName,email:auth.currentUser.email,type,listingId:i.id||"",title:i.title||"",at:now()});
+const log=(type,i={})=>addDoc(collection(db,"events"),{uid:auth.currentUser.uid,name:auth.currentUser.displayName,email:auth.currentUser.email,type,listingId:i.id||"",title:i.title||"",ownerId:i.ownerId||"",at:now()});
 async function ready(){
   if(!auth.currentUser){await signInWithPopup(auth,new GoogleAuthProvider());await log("sign-in")}
   const u=auth.currentUser,ref=doc(db,"consents",u.uid+"_v1");
@@ -107,22 +122,24 @@ async function ready(){
   if(ok)await setDoc(ref,{uid:u.uid,name:u.displayName,email:u.email,version:"v1",at:now()});
   return ok;
 }
-const card=(i,own)=>`<div class="c" data-id="${i.id}"><img src="${esc(i.thumb)}" alt=""><div class="pr">${esc(i.rent)}</div><b>${esc(i.title)}</b><br><small>${esc(i.area)}, ${esc(i.place)}</small><br><small>${i.rented?"Rented out":"Available"}</small>${own?`<div class="r"><button data-a="edit">Edit</button><button data-a="rented">${i.rented?"Mark available":"Mark rented"}</button><button data-a="del">Delete</button></div>`:""}</div>`;
+const stale=i=>Date.now()/1000-((i.confirmedAt||i.createdAt)?.seconds||Date.now()/1000)>5184000;
+const booked=i=>(i.booked||[]).filter(x=>x.slice(-10)>=new Date().toISOString().slice(0,10));
+const card=(i,own)=>`<div class="c" data-id="${i.id}"><img src="${esc(i.thumb)}" alt=""><div class="pr">${esc(i.rent)}</div>${i.kind==="wanted"?"<small><b>Wanted</b></small><br>":""}<b>${esc(i.title)}</b><br><small>${esc(i.area)}, ${esc(i.place)}</small><br><small>${i.rented?"Rented out":"Available"}</small>${own?`<div class="r"><button data-a="edit">Edit</button><button data-a="rented">${i.rented?"Mark available":"Mark rented"}</button><button data-a="del">Delete</button><button data-a="booked">Booked dates</button>${stale(i)?'<button class="p" data-a="confirm">Still available</button>':""}</div>`:""}</div>`;
 function show(){
   const q=$("q").value.toLowerCase(),m=+$("max").value,s=saved();
-  $("list").innerHTML=items.filter(i=>(!cat||i.category===cat)&&(!onlySaved||s.includes(i.id))&&(!m||i.price<=m)&&[i.title,i.area,i.place,i.pin].join(" ").toLowerCase().includes(q)).map(i=>card(i)).join("")||"No listings found.";
+  $("list").innerHTML=items.filter(i=>(!cat||i.category===cat)&&near(i)&&(!onlySaved||s.includes(i.id))&&(!m||i.price<=m)&&[i.title,i.area,i.place,i.pin].join(" ").toLowerCase().includes(q)).map(i=>card(i)).join("")||"No listings found.";
 }
 const get=async(...w)=>(await getDocs(query(collection(db,"listings"),...w,limit(100)))).docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
 async function load(){items=await get(where("status","==","approved"));show()}
 $("cats").innerHTML=Object.entries(cats).map(([n,d])=>`<button data-c="${n}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join("");
 Object.keys(cats).forEach(c=>F.category.add(new Option(c,c)));
-$("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=cat===b.dataset.c?"":b.dataset.c;[...$("cats").children].forEach(x=>x.classList.toggle("on",x.dataset.c===cat));show()};
+$("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=cat===b.dataset.c?"":b.dataset.c;[...$("cats").children].forEach(x=>x.classList.toggle("on",x.dataset.c===cat));show();if(cat)askArea()};
 $("q").oninput=$("max").oninput=show;
 $("saved").onclick=()=>{onlySaved=!onlySaved;$("saved").classList.toggle("p",onlySaved);$("home").classList.toggle("p",!onlySaved);show()};
-$("home").onclick=()=>{onlySaved=false;cat="";$("q").value=$("max").value="";$("saved").classList.remove("p");$("home").classList.add("p");[...$("cats").children].forEach(x=>x.classList.remove("on"));show();scrollTo({top:0,behavior:"smooth"})};
+$("home").onclick=()=>{onlySaved=false;cat="";loc=null;$("area").textContent=T("All areas");$("q").value=$("max").value="";$("saved").classList.remove("p");$("home").classList.add("p");[...$("cats").children].forEach(x=>x.classList.remove("on"));show();scrollTo({top:0,behavior:"smooth"})};
 async function open(i){
   const list=(await getDoc(doc(db,"photos",i.id))).data()?.list||[i.thumb],v=$("view");
-  v.innerHTML=`<div class="sw">${list.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><div class="pr">${esc(i.rent)}</div><b>${esc(i.title)}</b><p><small>${esc(i.category)} | ${esc(i.area)}, ${esc(i.place)} - ${esc(i.pin)} | ${i.rented?"Rented out":"Available"}</small></p><div class="r"><button class="p" data-a="call">Call</button><button class="p" data-a="whatsapp">WhatsApp</button></div><div class="r"><button data-a="share">Share</button><button data-a="save">${saved().includes(i.id)?"Unsave":"Save"}</button><button data-a="report">Report</button><button data-a="x">Close</button></div>`;
+  v.innerHTML=`<div class="sw">${list.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><div class="pr">${esc(i.rent)}</div><b>${esc(i.title)}</b><br><small>${esc(i.owner||"")}</small><p><small>${esc(i.category)} | ${esc(i.area)}, ${esc(i.place)} - ${esc(i.pin)} | ${i.rented?"Rented out":"Available"}</small></p>${i.kind==="wanted"?"<p><b>Wanted</b></p>":""}<p><small>${[i.deposit?"Deposit Rs "+i.deposit:"",i.furnish,i.tenant].filter(Boolean).map(esc).join(" | ")}</small></p>${booked(i).length?`<p><b>Booked dates</b><br><small>${booked(i).map(esc).join("<br>")}</small></p>`:""}<p><b>Rating</b> <span id="avg">-</span></p><div class="r">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-n="${n}">${n}</button>`).join("")}</div><div class="r"><button class="p" data-a="call">Call</button><button class="p" data-a="whatsapp">WhatsApp</button></div><div class="r"><button data-a="share">Share</button><button data-a="save">${saved().includes(i.id)?"Unsave":"Save"}</button><button data-a="report">Report</button><button data-a="x">Close</button></div>`;
   v.onclick=run(async e=>{
     const a=e.target.dataset.a;if(!a)return;
     if(a==="x")return v.close();
@@ -130,18 +147,21 @@ async function open(i){
     if(a==="share"){const url=location.origin+"/?l="+i.id;return navigator.share?navigator.share({title:i.title,url}).catch(()=>{}):prompt("Copy link",url)}
     if(!await ready())return;
     const uid=auth.currentUser.uid;
+    if(a==="rate"){if(uid===i.ownerId)return;try{await setDoc(doc(db,"ratings",uid+"_"+i.id),{uid,listingId:i.id,stars:+e.target.dataset.n,at:now()})}catch{return alert(T("Contact the owner first, then rate."))}return rating(i.id)}
     if(a==="report"){const text=prompt(T("What is wrong? (report or complaint)"));if(text){await addDoc(collection(db,"reports"),{uid,email:auth.currentUser.email,listingId:i.id,title:i.title,text:text.slice(0,500),at:now()});alert(T("Report sent."))}return}
     await setDoc(doc(db,"access",uid+"_"+i.id),{uid,listingId:i.id,at:now()});
     await log(a,i);
     const n=(await getDoc(doc(db,"private",i.id))).data().phone;
     location.href=a==="call"?"tel:+91"+n:"https://wa.me/91"+n;
   });
-  v.showModal();
+  v.showModal();rating(i.id);
 }
+async function rating(id){const a=(await getDocs(query(collection(db,"ratings"),where("listingId","==",id)))).docs.map(d=>d.data().stars);$("avg").textContent=a.length?`${(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)} / 5 (${a.length})`:"-"}
 function form(i){
   editing=i||null;$("f").reset();$("ft").textContent=i?"Edit listing":"Add listing";F.photos.required=!i;
-  if(i)for(const k of["category","title","price","per","area","pin","place","phone"])F[k].value=i[k]??"";
-  F.category.onchange();$("form").showModal();
+  setTimeout(()=>{F.wanted.checked=i?.kind==="wanted";F.wanted.onchange()});
+  if(i)for(const k of["category","title","owner","price","per","area","pin","phone","deposit","furnish","tenant"])F[k].value=i[k]??"";
+  F.category.onchange();F.owner.value||=auth.currentUser.displayName||"";geoReady.then(()=>fill(F.state,F.district,$("cl"),i?.state,i?.district));F.city.value=i?.city||"";$("form").showModal();
 }
 let mine=[];
 async function myList(){
@@ -154,22 +174,54 @@ async function myList(){
     const i=mine.find(x=>x.id===e.target.closest(".c").dataset.id),ref=doc(db,"listings",i.id);
     if(a==="edit"){const p=(await getDoc(doc(db,"private",i.id))).data();v.close();return form({...i,phone:p?.phone})}
     if(a==="rented"){await updateDoc(ref,{rented:!i.rented});await log("edit",i)}
+    if(a==="confirm"){await updateDoc(ref,{confirmedAt:now()});await log("edit",i);$("stale").hidden=true}
+    if(a==="booked"){v.close();const k=$("bk"),done=async list=>{await updateDoc(ref,{booked:list});await log("edit",i);k.close();await load();await myList()};$("bx").onclick=()=>k.close();$("bclear").onclick=run(()=>done([]));$("badd").onclick=run(()=>{const f=$("from").value,t=$("to").value||f;if(f&&t>=f)return done([...booked(i),f+" to "+t].sort().slice(-20))});return k.showModal()}
     if(a==="del"){if(!confirm(T("Delete this listing?")))return;const b=writeBatch(db);["listings","photos","private"].forEach(c=>b.delete(doc(db,c,i.id)));await b.commit();await log("delete",i)}
     await myList();await load();
   });
   if(!v.open)v.showModal();
 }
 $("list").onclick=run(async e=>{const c=e.target.closest(".c");if(c)await open(items.find(i=>i.id===c.dataset.id))});
-onAuthStateChanged(auth,u=>$("auth").textContent=u?"Sign out":"Sign in");
+onAuthStateChanged(auth,async u=>{$("auth").textContent=u?"Sign out":"Sign in";$("stale").hidden=!(u&&(await get(where("ownerId","==",u.uid))).some(stale))});
+$("stale").onclick=run(myList);
 $("auth").onclick=run(async()=>auth.currentUser?signOut(auth):ready());
 $("add").onclick=run(async()=>{if(await ready())form()});
 $("mine").onclick=run(async()=>{if(await ready())await myList()});
 $("close").onclick=()=>$("form").close();
-F.category.onchange=()=>{const v=F.category.value==="Vehicle";$("permit").hidden=!v;F.permit.required=v};
-F.pin.oninput=async()=>{
-  const p=F.pin.value;if(p.length!==6)return;F.place.value="";
-  try{const o=(await(await fetch("https://api.postalpincode.in/pincode/"+p)).json())[0].PostOffice[0];if(F.pin.value===p)F.place.value=`${o.Block&&o.Block!=="NA"?o.Block:o.Name}, ${o.District}, ${o.State}`}catch{}
-};
+F.category.onchange=()=>{const v=F.category.value==="Vehicle";$("permit").hidden=!v;F.permit.required=v;$("room").hidden=F.category.value!=="Room / House"};
+F.wanted.onchange=()=>F.photos.required=!editing&&!F.wanted.checked;
+const opts=(el,list,label,val)=>{el.innerHTML="";el.add(new Option(T(label),""));list.forEach(x=>el.add(new Option(x,x)));if(val){if(!list.includes(val))el.add(new Option(val,val));el.value=val}};
+let geo={};const geoReady=fetch("geo.json").then(r=>r.json()).then(j=>geo=j).catch(()=>{});
+function fill(st,di,dl,sv,dv){
+  opts(st,Object.keys(geo),"Select state",sv);
+  const d=()=>{opts(di,Object.keys(geo[st.value]||{}),"Select district",dv);c()},c=()=>{if(dl)dl.innerHTML=(geo[st.value]?.[di.value]||[]).map(x=>`<option value="${esc(x)}">`).join("")};
+  st.onchange=()=>{dv="";d()};di.onchange=c;d();
+}
+const match=(a,list)=>list.find(x=>x.toLowerCase().replace(/[^a-z]/g,"")===String(a).toLowerCase().replace(/[^a-z]/g,""))||a;
+async function pinInfo(p){
+  try{const o=(await(await fetch("https://api.postalpincode.in/pincode/"+p)).json())[0].PostOffice[0];await geoReady;
+    const state=match(o.State,Object.keys(geo));return{state,district:match(o.District,Object.keys(geo[state]||{})),city:o.Block&&o.Block!=="NA"?o.Block:o.Name}}catch{return null}
+}
+F.pin.oninput=async()=>{const p=F.pin.value;if(p.length!==6)return;const o=await pinInfo(p);if(o&&F.pin.value===p){fill(F.state,F.district,$("cl"),o.state,o.district);F.city.value=o.city}};
+// search area
+let loc=null;
+const W=$("where"),S=W.querySelector("form").elements;
+function askArea(){S.pin.value="";geoReady.then(()=>fill(S.state,S.district,$("sl"),loc?.state,loc?.district));W.showModal()}
+function setArea(a){loc=a;$("area").textContent=a?(a.pin||[a.city,a.district].filter(Boolean).join(", ")):T("All areas");W.close();show();$("area").scrollIntoView({behavior:"smooth"})}
+$("area").onclick=askArea;$("wx").onclick=()=>W.close();$("all").onclick=()=>setArea(null);
+$("here").onclick=()=>navigator.geolocation.getCurrentPosition(run(async p=>{
+  const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${p.coords.latitude}&lon=${p.coords.longitude}`)).json(),pin=(j.address?.postcode||"").replace(/\D/g,"");
+  const o=pin.length===6&&await pinInfo(pin);o?setArea({state:o.state,district:o.district}):alert(T("Location not found. Choose manually."));
+}),()=>alert(T("Allow location permission, or choose manually.")));
+W.querySelector("form").onsubmit=run(async()=>{
+  const p=S.pin.value;
+  if(p){const o=await pinInfo(p);return setArea({...o,city:"",pin:p})}
+  if(!S.district.value)return alert(T("Enter pincode or select district"));
+  setArea({state:S.state.value,district:S.district.value,city:S.city.value.trim()});
+});
+const near=i=>{if(!loc)return true;const t=[i.place,i.area].join(" ").toLowerCase();if(loc.pin&&i.pin===loc.pin)return true;if(!loc.district)return false;return t.includes(loc.district.toLowerCase())&&(!loc.city||t.includes(loc.city.toLowerCase()))};
+// install
+const standalone=matchMedia("(display-mode:standalone)").matches;
 async function shrink(file,size,q){
   const b=await createImageBitmap(file),k=Math.min(1,size/Math.max(b.width,b.height)),c=document.createElement("canvas");
   c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);
@@ -177,13 +229,13 @@ async function shrink(file,size,q){
 $("f").onsubmit=run(async()=>{
   $("send").disabled=true;
   try{
-    const files=[...F.photos.files].slice(0,3),ref=editing?doc(db,"listings",editing.id):doc(collection(db,"listings")),uid=auth.currentUser.uid,b=writeBatch(db),d={};
-    for(const k of["category","title","per","area","pin","place"])d[k]=F[k].value.trim();
-    d.price=+F.price.value;d.rent=`Rs ${d.price} / ${d.per}`;
-    if(files.length){d.thumb=await shrink(files[0],480,.6);b.set(doc(db,"photos",ref.id),{list:await Promise.all(files.map(x=>shrink(x,1000,.65)))})}
+    const files=[...F.photos.files].slice(0,5),ref=editing?doc(db,"listings",editing.id):doc(collection(db,"listings")),uid=auth.currentUser.uid,b=writeBatch(db),d={};
+    for(const k of["category","title","owner","per","state","district","city","area","pin","deposit","furnish","tenant"])d[k]=F[k].value.trim();
+    d.place=`${d.city}, ${d.district}, ${d.state}`;d.kind=F.wanted.checked?"wanted":"rent";if(!files.length&&!editing)d.thumb="logo.png";d.price=+F.price.value;d.rent=`Rs ${d.price} / ${d.per}`;
+    if(files.length){d.thumb=await shrink(files[0],480,.6);b.set(doc(db,"photos",ref.id),{list:await Promise.all(files.map(x=>shrink(x,850,files.length>3?.55:.65)))})}
     editing?b.update(ref,d):b.set(ref,{...d,ownerId:uid,status:"approved",rented:false,createdAt:now()});
     b.set(doc(db,"private",ref.id),{ownerId:uid,phone:F.phone.value});
-    await b.commit();await log(editing?"edit":"add",{id:ref.id,title:d.title});
+    await b.commit();await log(editing?"edit":"add",{id:ref.id,title:d.title,ownerId:uid});
     $("form").close();await load();alert(T("Saved. Your listing is live."));
   }finally{$("send").disabled=false}
 });
@@ -191,7 +243,8 @@ load().then(()=>{const i=items.find(x=>x.id===new URLSearchParams(location.searc
 if(!store("visited"))setDoc(doc(db,"stats","visits"),{n:increment(1)},{merge:true}).then(()=>store("visited","1")).catch(()=>{});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 let dp;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("install").hidden=false});
-$("install").onclick=async()=>{await dp.prompt();$("install").hidden=true};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
+if(standalone)$("install").hidden=true;
+$("install").onclick=async()=>{if(!dp)return alert(T("Open the Chrome menu and tap Add to Home screen or Install app."));await dp.prompt();dp=null};
 addEventListener("appinstalled",()=>setDoc(doc(db,"stats","installs"),{n:increment(1)},{merge:true}).catch(()=>{}));
 </script></body></html>
