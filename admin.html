@@ -12,7 +12,7 @@ nav{display:flex;gap:6px;overflow-x:auto;margin-top:12px}nav button{white-space:
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,getDocs,writeBatch,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.firebaseapp.com",projectId:"locorent",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
+const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.vercel.app",projectId:"locorent",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
 const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const all=async(c,...q)=>(await getDocs(query(collection(db,c),...q))).docs.map(d=>({...d.data(),id:d.id}));

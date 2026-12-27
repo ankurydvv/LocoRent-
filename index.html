@@ -94,7 +94,7 @@ header{background:#4338ca}.hero{background:linear-gradient(160deg,#4338ca,#0f8f9
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,query,where,limit,writeBatch,increment,serverTimestamp as now} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.firebaseapp.com",projectId:"locorent",storageBucket:"locorent.firebasestorage.app",messagingSenderId:"695663246678",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
+const app=initializeApp({apiKey:"AIzaSyBkleOvp7efhX-ysXyg6t6aBptaLYb8GGI",authDomain:"locorent.vercel.app",projectId:"locorent",storageBucket:"locorent.firebasestorage.app",messagingSenderId:"695663246678",appId:"1:695663246678:web:905018180b2b8f7d186af7"});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),F=$("f").elements;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const cats={"Room / House":"M3 11l9-7 9 7M6 10v10h12V10","Shop / Godown":"M4 9l2-5h12l2 5zM5 9v11h14V9M9 20v-6h6v6","Function items":"M4 20L12 4l8 16zM12 4v16","Farm machines":"M7 14a4 4 0 100 8 4 4 0 000-8M18 17a2 2 0 100 4 2 2 0 000-4M5 14V6h7l2 7h6v4","Vehicle":"M3 16v-5l3-5h12l3 5v5zM6 16v3M18 16v3M3 11h18"};
