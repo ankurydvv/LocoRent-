@@ -102,16 +102,6 @@ header{background:#4338ca}.hero{background:linear-gradient(160deg,#4338ca,#0f8f9
 .g button:nth-child(2){animation-delay:.06s}.g button:nth-child(3){animation-delay:.12s}.g button:nth-child(4){animation-delay:.18s}.g button:nth-child(5){animation-delay:.24s}
 button{transition:transform .15s,background .3s}button:active{transform:scale(.93)}
 dialog[open]{animation:up .3s}dialog::backdrop{background:#0008}
-:root[data-c] header{background:var(--pr)}
-:root[data-c] .hero{background:linear-gradient(160deg,var(--pr),var(--p2))}
-:root[data-c] button.p{background:var(--pr);border-color:var(--pr)}
-:root[data-c] nav button.p{background:none}
-:root[data-c=indigo]{--pr:#4338ca;--p2:#0f8f9e}
-:root[data-c=green]{--pr:#147a4b;--p2:#0b4f5c}
-:root[data-c=maroon]{--pr:#a12350;--p2:#5b2a86}
-:root[data-c=blue]{--pr:#1565c0;--p2:#0a3a75}
-#themes{display:flex;gap:14px;justify-content:center;margin:12px 0}
-#themes button{width:32px;height:32px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--br)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #zoom{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:#000}
 #zoom[open]{display:grid;place-items:center}#zoom img{max-width:100%;max-height:100%}
@@ -119,7 +109,24 @@ dialog[open]{animation:up .3s}dialog::backdrop{background:#0008}
 @keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
 .empty{text-align:center;padding:24px 8px}
 </style>
-<div id="splash"><img src="logo.png" alt=""><h1>LocoRent</h1><p>Rent anything nearby</p></div>
+<style>
+:root{--pr:#14284b!important;--ac:#f26a21}:root[data-theme=dark]{--pr:#8fb0e6!important;--bg:#0c1220!important;--card:#141d31!important;--br:#26334f!important}
+header,[data-theme=dark] header{background:#14284b!important}.hero,[data-theme=dark] .hero{background:#14284b!important}header b i{color:#f26a21}
+button.p,[data-theme=dark] button.p{background:#f26a21!important;border-color:#f26a21!important;color:#fff}nav button.p,[data-theme=dark] nav button.p{background:none!important;color:var(--ac)}nav button.p svg{stroke:var(--ac)}
+[data-theme=dark] body,[data-theme=dark] .g button,[data-theme=dark] #list .c{background:var(--card)}[data-theme=dark] body{background:var(--bg)}
+#splash{background:#14284b}#splash svg{width:140px;height:165px;fill:none;stroke:#fff;stroke-width:5}#splash h1 b{color:#f26a21}
+.pin{fill:#f26a21;stroke:none;animation:drop .7s cubic-bezier(.3,1.6,.5,1) both}
+.house{stroke-dasharray:1;animation:draw .7s .6s both}@keyframes draw{from{stroke-dashoffset:1}}
+.key{transform-origin:60px 60px;animation:key .7s 1.2s both}@keyframes key{from{opacity:0;transform:rotate(-180deg)}}
+#splash h1{animation-delay:1.5s}#splash p{animation-delay:1.7s}
+dialog,dialog[open]{animation:none}dialog{opacity:0;translate:0 60px;transition:opacity .3s,translate .3s,overlay .3s allow-discrete,display .3s allow-discrete}
+dialog[open]{opacity:1;translate:0 0}@starting-style{dialog[open]{opacity:0;translate:0 60px}}
+#busy{position:fixed;inset:auto auto 90px 50%;translate:-50%;margin:0;border:0;border-radius:40px;padding:14px;background:#14284b;pointer-events:none}
+#busy svg{display:block;stroke:#f26a21;animation:s 1s linear infinite}
+#page{display:none}body.list #page{display:block;animation:in .35s}body.list .hero,body.list main>:not(#page){display:none}@keyframes in{from{transform:translateX(50px);opacity:0}}
+</style>
+<div id="busy" popover="manual"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><path d="M11 12h10v4M17 12v3"/></svg></div>
+<div id="splash"><svg viewBox="0 0 120 140"><g class="pin"><path d="M60 136C30 100 14 80 14 54a46 46 0 0192 0c0 26-16 46-46 82z"/></g><path class="house" pathLength="1" d="M34 58L60 36l26 22M42 52v30h36V52"/><g class="key"><circle cx="60" cy="60" r="6"/><path d="M60 66v13h6M60 73h5"/></g></svg><h1>Loco<b>Rent</b></h1><p>Rent anything nearby</p></div>
 <dialog id="settings"><h3>Settings</h3><div id="srows"></div><button id="sx" style="width:100%">Close</button></dialog>
 <dialog id="zoom"><img alt="Photo"></dialog>
 <dialog id="start"><h3>Welcome to LocoRent</h3>
@@ -133,12 +140,12 @@ dialog[open]{animation:up .3s}dialog::backdrop{background:#0008}
 const R=document.documentElement;R.dataset.c=get("color")||"indigo";
 const box=document.createElement("div");box.id="themes";
 for(const [n,c] of [["indigo","#4338ca"],["green","#147a4b"],["maroon","#a12350"],["blue","#1565c0"]]){const b=document.createElement("button");b.style.background=c;b.ariaLabel=n+" theme";b.onclick=()=>{R.dataset.c=n;set("color",n)};box.append(b)}
-const sb=document.createElement("button");sb.textContent="⚙";sb.ariaLabel="Settings";
+const sb=document.createElement("button");sb.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7h4M15 7h6M3 17h10M20 17h1M7 8V5l4-3 4 3v3z"/><circle cx="15" cy="17" r="2.5"/><path d="M17.500 17H20v2"/></svg>';sb.ariaLabel="Settings";
 const set_=g("settings"),row=(label,el)=>{const p=document.createElement("p");p.append(label,document.createElement("br"),el);g("srows").append(p)};
-g("lang").parentElement.append(sb);row("Language",g("lang"));row("Light / dark",g("theme"));row("Color",box);
+g("lang").parentElement.append(sb);row("Language",g("lang"));row("Light / dark",g("theme"));
 sb.onclick=()=>set_.showModal();g("sx").onclick=()=>set_.close();
 const z=g("zoom");g("view").addEventListener("click",e=>{if(e.target.matches(".sw img")){z.firstElementChild.src=e.target.src;z.showModal()}});z.onclick=()=>z.close();
-setTimeout(()=>{g("splash").classList.add("off");if(get("lr_ok")!=="v1")g("start").showModal()},1800);
+setTimeout(()=>{g("splash").classList.add("off");if(get("lr_ok")!=="v1")g("start").showModal()},2400);
 g("start").addEventListener("cancel",e=>e.preventDefault());
 g("start").addEventListener("close",()=>{if(get("lr_ok")!=="v1")g("start").showModal()});
 g("agreeBox").onchange=e=>g("go").disabled=!e.target.checked;
@@ -166,7 +173,8 @@ function tr(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n
 tr(document.body);new MutationObserver(()=>tr(document.body)).observe(document.body,{childList:true,subtree:true});
 $("lang").value=lang;$("lang").onchange=()=>{store("lang",$("lang").value);location.reload()};
 if(lang==="3")document.documentElement.dir="rtl";
-const run=fn=>async e=>{e?.preventDefault();try{await fn(e)}catch(x){alert("Something went wrong: "+(x.code||x.message))}};
+let jobs=0;const busy=n=>{jobs+=n;try{$("busy").togglePopover(jobs>0&&!$("terms").open)}catch{}};
+const run=fn=>async e=>{e?.preventDefault();let on=false;const t=setTimeout(()=>{on=true;busy(1)},250);try{await fn(e)}catch(x){alert("Something went wrong: "+(x.code||x.message))}finally{clearTimeout(t);if(on)busy(-1)}};
 const log=(type,i={})=>addDoc(collection(db,"events"),{uid:auth.currentUser.uid,name:auth.currentUser.displayName,email:auth.currentUser.email,type,listingId:i.id||"",title:i.title||"",ownerId:i.ownerId||"",at:now()});
 async function ready(){
   if(!auth.currentUser){await signInWithPopup(auth,new GoogleAuthProvider());await log("sign-in")}
@@ -197,12 +205,13 @@ $("saved").onclick=()=>{onlySaved=!onlySaved;$("saved").classList.toggle("p",onl
 $("home").onclick=()=>{onlySaved=false;cat="";loc=null;$("area").textContent=T("All areas");$("q").value=$("max").value="";$("saved").classList.remove("p");$("home").classList.add("p");[...$("cats").children].forEach(x=>x.classList.remove("on"));show();scrollTo({top:0,behavior:"smooth"})};
 async function open(i){
   const list=(await getDoc(doc(db,"photos",i.id))).data()?.list||[i.thumb],v=$("view");
-  v.innerHTML=`<div class="sw">${list.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><div class="pr">${esc(i.rent)}</div><b>${esc(i.title)}</b><br><small>${esc(i.owner||"")}</small><p><small>${esc(i.category)} | ${esc(i.area)}, ${esc(i.place)} - ${esc(i.pin)} | ${i.rented?"Rented out":"Available"}</small></p>${i.kind==="wanted"?"<p><b>Wanted</b></p>":""}<p><small>${[i.deposit?"Deposit Rs "+i.deposit:"",i.furnish,i.tenant].filter(Boolean).map(esc).join(" | ")}</small></p>${booked(i).length?`<p><b>Booked dates</b><br><small>${booked(i).map(esc).join("<br>")}</small></p>`:""}<p><b>Rating</b> <span id="avg">-</span></p><div class="r">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-n="${n}">${n}</button>`).join("")}</div><div class="r"><button class="p" data-a="call">Call</button><button class="p" data-a="whatsapp">WhatsApp</button></div><div class="r"><button data-a="share">Share</button><button data-a="save">${saved().includes(i.id)?"Unsave":"Save"}</button><button data-a="report">Report</button><button data-a="x">Close</button></div>`;
+  v.innerHTML=`<div class="sw">${list.map(x=>`<img src="${esc(x)}" alt="">`).join("")}</div><div class="pr">${esc(i.rent)}</div><b>${esc(i.title)}</b><br><small>${esc(i.owner||"")}</small><p><small>${esc(i.category)} | ${esc(i.area)}, ${esc(i.place)} - ${esc(i.pin)} | ${i.rented?"Rented out":"Available"}</small></p>${i.kind==="wanted"?"<p><b>Wanted</b></p>":""}<p><small>${[i.deposit?"Deposit Rs "+i.deposit:"",i.furnish,i.tenant].filter(Boolean).map(esc).join(" | ")}</small></p>${booked(i).length?`<p><b>Booked dates</b><br><small>${booked(i).map(esc).join("<br>")}</small></p>`:""}<p><b>Rating</b> <span id="avg">-</span></p><div class="r">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-n="${n}">${n}</button>`).join("")}</div><div class="r"><button class="p" data-a="call">Call</button><button class="p" data-a="whatsapp">WhatsApp</button></div><div class="r"><button data-a="share">Share</button><button data-a="poster">Poster</button><button data-a="save">${saved().includes(i.id)?"Unsave":"Save"}</button><button data-a="report">Report</button><button data-a="x">Close</button></div>`;
   v.onclick=run(async e=>{
     const a=e.target.dataset.a;if(!a)return;
     if(a==="x")return v.close();
     if(a==="save"){const s=saved(),n=s.includes(i.id)?s.filter(x=>x!==i.id):[...s,i.id];store("saved",JSON.stringify(n));e.target.textContent=n.includes(i.id)?"Unsave":"Save";return show()}
     if(a==="share"){const url=location.origin+"/?l="+i.id;return navigator.share?navigator.share({title:i.title,url}).catch(()=>{}):prompt("Copy link",url)}
+    if(a==="poster")return poster(i);
     if(!await ready())return;
     const uid=auth.currentUser.uid;
     if(a==="rate"){if(uid===i.ownerId)return;try{await setDoc(doc(db,"ratings",uid+"_"+i.id),{uid,listingId:i.id,stars:+e.target.dataset.n,at:now()})}catch{return alert(T("Contact the owner first, then rate."))}return rating(i.id)}
@@ -213,6 +222,17 @@ async function open(i){
     location.href=a==="call"?"tel:+91"+n:"https://wa.me/91"+n;
   });
   v.showModal();rating(i.id);
+}
+async function poster(i){
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),img=new Image();
+  img.src=$("view").querySelector(".sw img").src;await img.decode();
+  x.fillStyle="#14284b";x.fillRect(0,0,1080,1350);
+  const k=Math.max(1080/img.width,800/img.height);x.save();x.beginPath();x.rect(0,0,1080,800);x.clip();x.drawImage(img,(1080-img.width*k)/2,(800-img.height*k)/2,img.width*k,img.height*k);x.restore();
+  const t=(s,y,f,col)=>{x.fillStyle=col;x.font="bold "+f+"px sans-serif";x.fillText(s,60,y,960)};
+  t(i.kind==="wanted"?"WANTED":"FOR RENT",890,44,"#f26a21");t(i.title,980,64,"#fff");t(i.rent,1080,80,"#f26a21");t(i.area+", "+i.place,1160,38,"#fff");t("LocoRent",1250,48,"#fff");t(location.host,1305,34,"#9fb4d8");
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9)),file=new File([b],"locorent.jpg",{type:b.type});
+  if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],text:location.origin+"/?l="+i.id}).catch(()=>{});
+  const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=file.name;l.click();
 }
 async function rating(id){const a=(await getDocs(query(collection(db,"ratings"),where("listingId","==",id)))).docs.map(d=>d.data().stars);$("avg").textContent=a.length?`${(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)} / 5 (${a.length})`:"-"}
 function form(i){
@@ -297,6 +317,21 @@ $("f").onsubmit=run(async()=>{
     $("form").close();await load();alert(T("Saved. Your listing is live."));
   }finally{$("send").disabled=false}
 });
+const page=document.createElement("section");page.id="page";
+const back=document.createElement("button");back.textContent="← Back";
+page.append(back,document.querySelector(".bar"),$("area"),$("sort"),$("list"));document.querySelector("main").append(page);
+const go=()=>{if(!document.body.classList.contains("list")){document.body.classList.add("list");history.pushState({p:1},"");scrollTo(0,0)}};
+const leave=()=>{document.body.classList.remove("list");$("home").click()};
+addEventListener("popstate",()=>{if(document.body.classList.contains("list"))leave()});
+back.onclick=()=>history.back();
+$("cats").addEventListener("click",e=>{if(e.target.closest("button"))go()});
+$("saved").addEventListener("click",go);
+$("home").addEventListener("click",()=>{if(document.body.classList.contains("list")&&history.state?.p)history.back()});
+$("q").enterKeyHint="search";$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){$("q").blur();go()}});
+const find=document.createElement("button");find.textContent="Search";find.className="p";find.style.width="100%";find.onclick=go;$("q").after(find);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const m=document.createElement("button");m.style.cssText="width:100%;margin-top:6px";m.textContent="🎤 Speak to search";find.after(m);
+m.onclick=()=>{const r=new SR();r.lang=["hi-IN","bn-IN","mr-IN","ur-IN"][lang]||"en-IN";m.classList.add("p");r.onresult=e=>{$("q").value=e.results[0][0].transcript.replace(/[.।]$/,"");show();go()};r.onend=()=>m.classList.remove("p");r.start()}}
 load().then(()=>{const i=items.find(x=>x.id===new URLSearchParams(location.search).get("l"));if(i)open(i)}).catch(()=>$("list").textContent="Could not load listings.");
 if(!store("visited"))setDoc(doc(db,"stats","visits"),{n:increment(1)},{merge:true}).then(()=>store("visited","1")).catch(()=>{});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
