@@ -114,7 +114,30 @@ html #splash{background:radial-gradient(circle,#b98408,#2b1b00 75%)!important}
 #splash::before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;border:2px solid #ffd36a;animation:ring 1.8s ease-out infinite}
 @keyframes pop{from{opacity:0;transform:scale(.2) rotate(-35deg)}}@keyframes float{to{transform:translateY(-12px)}}@keyframes ring{from{transform:scale(.4);opacity:1}to{transform:scale(2.4);opacity:0}}
 </style>
-<script>addEventListener("DOMContentLoaded",()=>{const p=document.querySelector(".hero p");if(p)p.insertAdjacentHTML("afterend",'<div class="road"><i class="fa-solid fa-house-chimney"></i></div>')})</script>
+<script>addEventListener("DOMContentLoaded",()=>{const p=document.querySelector(".hero p");if(p)p.insertAdjacentHTML("afterend",'<div class="story"><svg viewBox="0 0 340 74" aria-hidden="true"><g class="h" transform="translate(62 26)"><path class="b" d="M4 18V40H36V18L20 5Z"/><path class="rf" d="M0 20L20 3L40 20"/><rect class="d" x="16" y="27" width="9" height="13"/></g><g class="h" transform="translate(162 26)"><path class="b" d="M4 18V40H36V18L20 5Z"/><path class="rf" d="M0 20L20 3L40 20"/><rect class="d" x="16" y="27" width="9" height="13"/></g><g class="h win" transform="translate(284 26)"><path class="b" d="M4 18V40H36V18L20 5Z"/><path class="rf" d="M0 20L20 3L40 20"/><rect class="d" x="16" y="27" width="9" height="13"/></g><path class="ln" d="M0 68H340"/><g class="q q1"><text x="76" y="18">?</text></g><g class="q q2"><text x="176" y="18">?</text></g><g class="man"><g class="hop"><circle class="hd" cx="14" cy="32" r="7"/><path d="M14 40V54"/><path class="l1" d="M14 54L8 67"/><path class="l2" d="M14 54L20 67"/><path d="M14 43L25 45"/><g class="lens"><circle cx="30" cy="42" r="5"/></g></g></g><g class="got"><circle cx="304" cy="13" r="11"/><path d="M298 13l4 4 8-8"/></g></svg></div>')})</script>
+<style>
+.story{margin:-4px 0 14px;animation:bob 2.4s ease-in-out infinite alternate}
+.story svg{display:block;width:100%;overflow:visible;fill:none;stroke:#ffe29a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.story .ln{stroke-dasharray:6 6;opacity:.6}.story .h .b{fill:#ffffff1f}.story .h .d{fill:#ffe29a;stroke:none}
+.story text{fill:#fff;stroke:none;font:800 18px 'Baloo 2'}.story .hd{fill:#ffe29a}
+.story .man,.story .man *,.story .q,.story .got,.story .win .b{animation:7s linear infinite}
+.story .man{animation-name:walk}.story .hop{animation-name:hop}
+.story .l1{transform-origin:14px 54px;animation:step .35s ease-in-out infinite alternate}
+.story .l2{transform-origin:14px 54px;animation:step .35s ease-in-out infinite alternate-reverse}
+.story .lens{animation:look .9s ease-in-out infinite alternate}
+.story .q1{animation-name:q1;opacity:0}.story .q2{animation-name:q2;opacity:0}
+.story .got{animation-name:got;opacity:0;transform-origin:304px 13px;stroke:#fff}.story .got circle{fill:#1fa35b;stroke:none}
+.story .win .b{animation-name:lit}
+@keyframes walk{0%{transform:translateX(-10px);opacity:0}5%{opacity:1}18%,30%{transform:translateX(38px)}45%,57%{transform:translateX(138px)}74%,95%{transform:translateX(254px);opacity:1}100%{transform:translateX(254px);opacity:0}}
+@keyframes hop{0%,75%,83%,91%,100%{transform:translateY(0)}79%,87%{transform:translateY(-10px)}}
+@keyframes step{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes look{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+@keyframes q1{0%,19%,31%,100%{opacity:0}21%,29%{opacity:1}}
+@keyframes q2{0%,46%,58%,100%{opacity:0}48%,56%{opacity:1}}
+@keyframes got{0%,73%{opacity:0;transform:scale(.2)}79%{opacity:1;transform:scale(1.35)}83%,95%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes lit{0%,73%{fill:#ffffff1f}78%,95%{fill:#ffc933}100%{fill:#ffffff1f}}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+</style>
 </head><body>
 <header style="flex-wrap:wrap"><b style="display:flex;align-items:center;gap:6px;font-size:18px"><img src="logo.png" alt="" height="34">Loco<i style="margin-left:-6px">Rent</i></b><span><select id="lang" style="width:auto"><option value="">English</option><option value="0">हिन्दी</option><option value="1">বাংলা</option><option value="2">मराठी</option><option value="3">اردو</option></select> <button id="theme" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><circle cx="17" cy="6.5" r="2.6" stroke-dasharray="1.4 .65"/></svg></button><button id="auth">Sign in</button></span></header>
 <div class="hero"><div><h2>Rent anything nearby</h2><p>Rooms, shops, farm machines and more</p><input id="q" type="search" placeholder="Search area, city, pincode or item"></div></div>
