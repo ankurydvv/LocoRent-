@@ -76,8 +76,24 @@ body:has(#cats .on,#saved.p,#q:not(:placeholder-shown)) :is(.hero h2,.hero p,#ca
 body:has(#cats .on,#saved.p,#q:not(:placeholder-shown)) .hero{padding-bottom:16px}
 body:has(#cats .on,#saved.p,#q:not(:placeholder-shown)) #back{display:block}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+html:root,html:root[data-theme]{--pr:#0f7a5a!important;--ac:#e0526e!important}
+html[data-theme=dark]{--pr:#34c79a!important}
+html header,html[data-theme] header{background:#0c5c46!important}
+html .hero,html[data-theme] .hero{background:linear-gradient(160deg,#0c5c46,#138a68)!important}
+html .g svg,html .g button svg{background:linear-gradient(135deg,#0c5c46,#1aa37a)!important}
+html[data-theme=dark] button.p{background:linear-gradient(135deg,#0c5c46,#1aa37a)}
+html[data-theme] nav button.p{background:none}
+header b img{width:48px;height:48px;border-radius:15px}header b{font-size:26px!important}
+header select{width:auto;max-width:100px}
+nav button i{font-size:19px}
+nav #add i{width:50px;height:50px;margin-top:-30px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center}
+#settings{margin:auto auto 0;width:100%;max-width:520px;border-radius:32px 32px 0 0}
+#srows .mi{display:flex;width:100%;gap:14px;align-items:center;margin:0 0 8px;padding:14px;border-radius:18px}
+</style>
 </head><body>
-<header style="flex-wrap:wrap"><b style="display:flex;align-items:center;gap:6px;font-size:18px"><img src="logo.png" alt="" height="34">Loco<i style="margin-left:-6px">Rent</i></b><span><select id="lang" style="width:auto"><option value="">English</option><option value="0">हिन्दी</option><option value="1">বাংলা</option><option value="2">मराठी</option><option value="3">اردو</option></select> <button id="theme" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M12 8h6M12 12h8M12 16h6"/></svg></button><button id="auth">Sign in</button></span></header>
+<header style="flex-wrap:wrap"><b style="display:flex;align-items:center;gap:6px;font-size:18px"><img src="logo.png" alt="" height="34">Loco<i style="margin-left:-6px">Rent</i></b><span><select id="lang" style="width:auto"><option value="">English</option><option value="0">हिन्दी</option><option value="1">বাংলা</option><option value="2">मराठी</option><option value="3">اردو</option></select> <button id="theme" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><circle cx="17" cy="6.5" r="2.6" stroke-dasharray="1.4 .65"/></svg></button><button id="auth">Sign in</button></span></header>
 <div class="hero"><div><h2>Rent anything nearby</h2><p>Rooms, shops, farm machines and more</p><input id="q" type="search" placeholder="Search area, city, pincode or item"></div></div>
 <main>
 <button id="back" type="button" onclick="document.getElementById('home').click()">← Home</button>
@@ -92,7 +108,7 @@ body:has(#cats .on,#saved.p,#q:not(:placeholder-shown)) #back{display:block}
 <div id="list"><div class="sk"></div><div class="sk"></div></div>
 <p style="text-align:center"><a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms</a></p>
 </main>
-<nav><button id="home" class="p"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg>Home</button><button id="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button><button id="add"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v8M8 12h8"/></svg>Add listing</button><button id="mine"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>My listings</button></nav>
+<nav><button id="home" class="p"><i class="fa-solid fa-house"></i><span>Home</span></button><button id="saved"><i class="fa-solid fa-star"></i><span>Saved</span></button><button id="add"><i class="fa-solid fa-plus"></i><span>Add</span></button><button id="mine"><i class="fa-solid fa-list"></i><span>My listings</span></button><button id="menu"><i class="fa-solid fa-bars"></i><span>Menu</span></button></nav>
 <dialog id="where"><form><h3>Where do you need it?</h3><input name="pin" placeholder="Pincode" inputmode="numeric" pattern="[1-9][0-9]{5}"><button type="button" id="here" style="width:100%">Use my location</button><select name="state"></select><select name="district"></select><input name="city" list="sl" placeholder="City / Tehsil"><datalist id="sl"></datalist><div class="r"><button type="button" id="wx">Close</button><button type="button" id="all">All areas</button><button class="p">Show results</button></div></form></dialog>
 <dialog id="bk"><h3>Booked dates</h3><input type="date" id="from"><input type="date" id="to"><div class="r"><button id="bx">Close</button><button id="bclear">Clear all</button><button class="p" id="badd">Add</button></div></dialog>
 <dialog id="view"></dialog>
@@ -177,8 +193,14 @@ const box=document.createElement("div");box.id="themes";
 for(const [n,c] of [["indigo","#4338ca"],["green","#147a4b"],["maroon","#a12350"],["blue","#1565c0"]]){const b=document.createElement("button");b.style.background=c;b.ariaLabel=n+" theme";b.onclick=()=>{R.dataset.c=n;set("color",n)};box.append(b)}
 const sb=document.createElement("button");sb.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7h4M15 7h6M3 17h10M20 17h1M7 8V5l4-3 4 3v3z"/><circle cx="15" cy="17" r="2.5"/><path d="M17.500 17H20v2"/></svg>';sb.ariaLabel="Settings";
 const set_=g("settings"),row=(label,el)=>{const p=document.createElement("p");p.append(label,document.createElement("br"),el);g("srows").append(p)};
-g("lang").parentElement.append(sb);row("Language",g("lang"));row("Light / dark",g("theme"));
-sb.onclick=()=>set_.showModal();g("sx").onclick=()=>set_.close();
+set_.querySelector("h3").textContent="Menu";
+const item=(txt,icon,fn)=>{const b=document.createElement("button");b.type="button";b.className="mi";b.innerHTML='<i class="'+icon+'"></i><span></span>';b.lastChild.textContent=txt;b.onclick=fn;g("srows").append(b)};
+g("auth").className="mi";g("srows").append(g("auth"));
+item("Share app","fa-solid fa-share-nodes",()=>navigator.share?navigator.share({title:"LocoRent",url:location.origin}):navigator.clipboard.writeText(location.origin));
+item("Follow us on Instagram","fa-brands fa-instagram",()=>open("https://instagram.com/locorent.official"));
+item("Privacy Policy","fa-solid fa-shield-halved",()=>location.href="privacy.html");
+item("Terms","fa-solid fa-file-lines",()=>location.href="terms.html");
+g("menu").onclick=()=>set_.showModal();g("sx").onclick=()=>set_.close();
 const z=g("zoom");g("view").addEventListener("click",e=>{if(e.target.matches(".sw img")){z.firstElementChild.src=e.target.src;z.showModal()}});z.onclick=()=>z.close();
 setTimeout(()=>{g("splash").classList.add("off");if(get("lr_agree")!=="v1")g("start").showModal()},5200);
 g("start").addEventListener("cancel",e=>e.preventDefault());
